@@ -54,14 +54,58 @@ class PolySignalRunner:
         self.bot: Bot | None = None
         self.bot_username = ""
         self._token_market_map: dict[str, tuple[MarketInfo, str]] = {}
+        self._latest_prices: dict[str, float] = {}
+        self._sse_subscribers: set[asyncio.Queue[tuple[int, Signal]]] = set()
         self._stop_event = asyncio.Event()
 
     def _get_ws_tokens(self) -> list[str]:
         return list(self._token_market_map.keys())
 
+    def subscribe_sse(self) -> asyncio.Queue[tuple[int, Signal]]:
+        q: asyncio.Queue[tuple[int, Signal]] = asyncio.Queue(maxsize=64)
+        self._sse_subscribers.add(q)
+        return q
+
+    def unsubscribe_sse(self, q: asyncio.Queue[tuple[int, Signal]]) -> None:
+        self._sse_subscribers.discard(q)
+
+    def _broadcast_sse(self, signal_id: int, signal: Signal) -> None:
+        for q in list(self._sse_subscribers):
+            if q.full():
+                try:
+                    q.get_nowait()
+                except asyncio.QueueEmpty:
+                    pass
+            try:
+                q.put_nowait((signal_id, signal))
+            except asyncio.QueueFull:
+                pass
+
+    def _record_price(self, market_slug: str, event_slug: str, outcome: str, price: float) -> None:
+        out_norm = (outcome or "").strip().lower()
+        if not out_norm or not (0.0 < price < 1.0):
+            return
+        if market_slug:
+            self._latest_prices[f"{market_slug.strip().lower()}|{out_norm}"] = price
+        if event_slug:
+            self._latest_prices[f"{event_slug.strip().lower()}|{out_norm}"] = price
+
+    def get_live_price(self, market_slug: str, event_slug: str, outcome: str) -> float | None:
+        out_norm = (outcome or "").strip().lower()
+        if not out_norm:
+            return None
+        if market_slug:
+            val = self._latest_prices.get(f"{market_slug.strip().lower()}|{out_norm}")
+            if val is not None:
+                return val
+        if event_slug:
+            return self._latest_prices.get(f"{event_slug.strip().lower()}|{out_norm}")
+        return None
+
     async def _dispatch_signal(self, signal_id: int, signal: Signal) -> None:
         """Send instant (<2s) alerts to Pro channel, Pro DM users, watchers, and Discord webhooks."""
         assert self.bot is not None
+        self._broadcast_sse(signal_id, signal)
         html_text = format_signal_html(signal, signal_id)
         kb = build_signal_keyboard(signal, signal_id)
 
@@ -101,6 +145,7 @@ class PolySignalRunner:
         for uid in await self.db.list_watchers_for_slug(signal.market_slug, signal.event_slug):
             if uid in notified_ids:
                 continue
+            notified_ids.add(uid)
             try:
                 await self.bot.send_message(
                     chat_id=uid,
@@ -111,6 +156,22 @@ class PolySignalRunner:
                 )
             except Exception as exc:
                 logger.debug("Watchlist send failed for %s: %s", uid, exc)
+
+        if signal.wallet:
+            for uid in await self.db.list_watchers_for_wallet(signal.wallet):
+                if uid in notified_ids:
+                    continue
+                notified_ids.add(uid)
+                try:
+                    await self.bot.send_message(
+                        chat_id=uid,
+                        text=f"🎯 <b>TRACKED WALLET ALERT</b>\n{html_text}",
+                        parse_mode=ParseMode.HTML,
+                        disable_web_page_preview=True,
+                        reply_markup=kb,
+                    )
+                except Exception as exc:
+                    logger.debug("Wallet watch send failed for %s: %s", uid, exc)
 
         # 3. Discord B2B Webhooks + optional default webhook
         if self.settings.default_discord_webhook_url and not signal.is_sports:
@@ -130,6 +191,7 @@ class PolySignalRunner:
         if not entry:
             return
         market, outcome = entry
+        self._record_price(market.slug, market.event_slug, outcome, price)
         sig = self.spike_detector.record_tick(token_id, price, market, outcome, ts=ts)
         if sig is None:
             return
@@ -146,6 +208,7 @@ class PolySignalRunner:
                     limit=50,
                 )
                 for trade in trades:
+                    self._record_price(trade.slug, trade.event_slug, trade.outcome, trade.price)
                     if not trade.proxy_wallet:
                         continue
                     if trade.price < self.settings.min_signal_price or trade.price > self.settings.max_signal_price:
@@ -266,6 +329,9 @@ class PolySignalRunner:
                 ton_verifier=self.ton_verifier,
                 settings=self.settings,
                 get_streams_count=lambda: len(self._token_market_map),
+                get_live_price=self.get_live_price,
+                sse_hub=self,
+                bot_username=self.bot_username,
             )
             web_runner = web.AppRunner(webapp)
             await web_runner.setup()

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+import json
 import time
 import uuid
 from collections.abc import Callable
@@ -34,7 +36,14 @@ def _extract_slug(raw: str) -> str:
     return text.strip("/")
 
 
-def _serialize_signal(sig_id: int, sig: Signal) -> dict[str, Any]:
+def _serialize_signal(
+    sig_id: int,
+    sig: Signal,
+    *,
+    is_pro: bool = True,
+    live_price: float | None = None,
+) -> dict[str, Any]:
+    wallet_locked = sig.kind.value == "FRESH_INSIDER" and not is_pro and bool(sig.wallet)
     return {
         "id": sig_id,
         "kind": sig.kind.value,
@@ -45,10 +54,12 @@ def _serialize_signal(sig_id: int, sig: Signal) -> dict[str, Any]:
         "outcome": sig.outcome,
         "side": sig.side,
         "price": sig.price,
+        "current_price": live_price,
         "previous_price": sig.previous_price,
         "notional_usdc": sig.notional_usdc,
-        "wallet": sig.wallet,
-        "wallet_label": sig.wallet_label,
+        "wallet": "" if wallet_locked else sig.wallet,
+        "wallet_label": "PRO LOCKED" if wallet_locked else sig.wallet_label,
+        "wallet_locked": wallet_locked,
         "wallet_age_hours": sig.wallet_age_hours,
         "wallet_markets_count": sig.wallet_markets_count,
         "wallet_win_rate": sig.wallet_win_rate,
@@ -57,8 +68,17 @@ def _serialize_signal(sig_id: int, sig: Signal) -> dict[str, Any]:
         "detected_at": sig.detected_at,
         "reason_lines": sig.reason_lines,
         "polymarket_url": sig.polymarket_url,
-        "wallet_profile_url": sig.wallet_profile_url,
+        "wallet_profile_url": "" if wallet_locked else sig.wallet_profile_url,
     }
+
+
+def _is_user_pro(user_row: dict[str, Any] | None) -> bool:
+    if not user_row:
+        return False
+    return (
+        user_row.get("plan") in ("pro", "server")
+        and float(user_row.get("expires_at") or 0) > time.time()
+    )
 
 
 def create_webapp(
@@ -69,11 +89,14 @@ def create_webapp(
     ton_verifier: TonPaymentVerifier,
     settings: Settings,
     get_streams_count: Callable[[], int] | None = None,
+    get_live_price: Callable[[str, str, str], float | None] | None = None,
+    sse_hub: Any | None = None,
+    bot_username: str = "",
 ) -> web.Application:
     """Build and configure the aiohttp web application."""
     app = web.Application()
 
-    async def _resolve_user(request: web.Request) -> WebAppUser | None:
+    async def _resolve_user(request: web.Request, *, require_write: bool = False) -> WebAppUser | None:
         init_data = request.headers.get("X-Telegram-Init-Data", "")
         if init_data:
             verified = verify_telegram_init_data(init_data, settings.telegram_bot_token)
@@ -81,14 +104,26 @@ def create_webapp(
                 await db.upsert_user(verified.telegram_id, verified.username)
                 return verified
 
+        is_proxied = bool(
+            request.headers.get("CF-Connecting-IP") or request.headers.get("X-Forwarded-For")
+        )
         remote = request.remote or ""
         is_local = remote in ("127.0.0.1", "::1", "")
-        if settings.webapp_dev_fallback and is_local:
+        if settings.webapp_dev_fallback and is_local and not is_proxied:
             owners = sorted(settings.owner_ids_set)
             fallback_id = owners[0] if owners else 1000001
             await db.upsert_user(fallback_id, "local_preview")
             return WebAppUser(telegram_id=fallback_id, username="local_preview")
+
+        if not require_write:
+            return WebAppUser(telegram_id=0, username="guest")
         return None
+
+    async def _resolve_pro_flag(user_ident: WebAppUser) -> tuple[dict[str, Any] | None, bool]:
+        if user_ident.telegram_id <= 0:
+            return None, False
+        user_row = await db.upsert_user(user_ident.telegram_id, user_ident.username)
+        return user_row, _is_user_pro(user_row)
 
     async def index(_request: web.Request) -> web.FileResponse:
         return web.FileResponse(STATIC_DIR / "index.html")
@@ -98,7 +133,7 @@ def create_webapp(
         if not user_ident:
             return web.json_response({"error": "Unauthorized"}, status=401)
 
-        user_row = await db.upsert_user(user_ident.telegram_id, user_ident.username)
+        user_row, is_pro = await _resolve_pro_flag(user_ident)
         metrics = await db.get_overview_metrics()
         streams = get_streams_count() if get_streams_count else 0
 
@@ -112,15 +147,17 @@ def create_webapp(
             {
                 "metrics": metrics,
                 "streams_count": streams,
+                "bot_username": bot_username or "PolySignL_bot",
                 "user": {
-                    "telegram_id": user_row["telegram_id"],
-                    "username": user_row["username"],
-                    "plan": user_row["plan"],
-                    "expires_at": user_row["expires_at"],
-                    "min_usd": user_row["min_usd"],
-                    "include_sports": bool(user_row["include_sports"]),
-                    "alerts_enabled": bool(user_row["alerts_enabled"]),
-                    "lang": user_row.get("lang") or "en",
+                    "telegram_id": user_row["telegram_id"] if user_row else 0,
+                    "username": user_row["username"] if user_row else "guest",
+                    "plan": user_row["plan"] if user_row else "free",
+                    "is_pro": is_pro,
+                    "expires_at": user_row["expires_at"] if user_row else 0,
+                    "min_usd": user_row["min_usd"] if user_row else 3000,
+                    "include_sports": bool(user_row["include_sports"]) if user_row else False,
+                    "alerts_enabled": bool(user_row["alerts_enabled"]) if user_row else False,
+                    "lang": (user_row.get("lang") or "en") if user_row else "en",
                 },
                 "wallets": {
                     "ton_configured": has_ton,
@@ -140,8 +177,10 @@ def create_webapp(
         user_ident = await _resolve_user(request)
         if not user_ident:
             return web.json_response({"error": "Unauthorized"}, status=401)
+        _, is_pro = await _resolve_pro_flag(user_ident)
 
         kind = request.query.get("kind", "ALL").upper()
+        side = request.query.get("side", "ALL").upper()
         sports_param = request.query.get("sports", "0")
         include_sports = sports_param in ("1", "true", "yes")
         search = request.query.get("q", "")
@@ -156,14 +195,65 @@ def create_webapp(
 
         rows = await db.query_signals(
             kind=kind,
+            side=side,
             include_sports=include_sports,
             search=search,
             min_usd=min_usd,
             limit=limit,
         )
-        return web.json_response(
-            {"signals": [_serialize_signal(sig_id, sig) for sig_id, sig in rows]}
+        out = []
+        for sig_id, sig in rows:
+            live_p = (
+                get_live_price(sig.market_slug, sig.event_slug, sig.outcome)
+                if get_live_price
+                else None
+            )
+            out.append(_serialize_signal(sig_id, sig, is_pro=is_pro, live_price=live_p))
+        return web.json_response({"signals": out})
+
+    async def stream_signals(request: web.Request) -> web.StreamResponse:
+        user_ident = await _resolve_user(request)
+        if not user_ident:
+            return web.json_response({"error": "Unauthorized"}, status=401)
+        _, is_pro = await _resolve_pro_flag(user_ident)
+
+        resp = web.StreamResponse(
+            status=200,
+            reason="OK",
+            headers={
+                "Content-Type": "text/event-stream",
+                "Cache-Control": "no-cache",
+                "Connection": "keep-alive",
+                "X-Accel-Buffering": "no",
+            },
         )
+        await resp.prepare(request)
+        if sse_hub is None:
+            await resp.write(b": stream-unavailable\n\n")
+            return resp
+
+        q = sse_hub.subscribe_sse()
+        try:
+            await resp.write(b": connected\n\n")
+            while True:
+                try:
+                    sig_id, sig = await asyncio.wait_for(q.get(), timeout=20.0)
+                    live_p = (
+                        get_live_price(sig.market_slug, sig.event_slug, sig.outcome)
+                        if get_live_price
+                        else None
+                    )
+                    payload = json.dumps(
+                        _serialize_signal(sig_id, sig, is_pro=is_pro, live_price=live_p)
+                    )
+                    await resp.write(f"data: {payload}\n\n".encode("utf-8"))
+                except asyncio.TimeoutError:
+                    await resp.write(b": ping\n\n")
+        except (asyncio.CancelledError, ConnectionResetError):
+            pass
+        finally:
+            sse_hub.unsubscribe_sse(q)
+        return resp
 
     async def signal_card_png(request: web.Request) -> web.Response:
         raw_id = request.match_info.get("id", "")
@@ -181,9 +271,11 @@ def create_webapp(
         )
 
     async def update_filters(request: web.Request) -> web.Response:
-        user_ident = await _resolve_user(request)
+        user_ident = await _resolve_user(request, require_write=True)
         if not user_ident:
-            return web.json_response({"error": "Unauthorized"}, status=401)
+            return web.json_response(
+                {"error": "Open inside @PolySignL_bot in Telegram to save settings."}, status=401
+            )
         body = await request.json()
         min_usd = body.get("min_usd")
         include_sports = body.get("include_sports")
@@ -210,13 +302,17 @@ def create_webapp(
         user_ident = await _resolve_user(request)
         if not user_ident:
             return web.json_response({"error": "Unauthorized"}, status=401)
+        if user_ident.telegram_id <= 0:
+            return web.json_response({"items": []})
         items = await db.list_watches(user_ident.telegram_id)
         return web.json_response({"items": items})
 
     async def add_watchlist(request: web.Request) -> web.Response:
-        user_ident = await _resolve_user(request)
+        user_ident = await _resolve_user(request, require_write=True)
         if not user_ident:
-            return web.json_response({"error": "Unauthorized"}, status=401)
+            return web.json_response(
+                {"error": "Open inside @PolySignL_bot in Telegram to use Watchlist."}, status=401
+            )
         body = await request.json()
         raw_query = str(body.get("query") or "").strip()
         slug = _extract_slug(raw_query)
@@ -241,17 +337,60 @@ def create_webapp(
         return web.json_response({"slug": target_slug, "question": market.question})
 
     async def delete_watchlist(request: web.Request) -> web.Response:
-        user_ident = await _resolve_user(request)
+        user_ident = await _resolve_user(request, require_write=True)
         if not user_ident:
             return web.json_response({"error": "Unauthorized"}, status=401)
         slug = request.match_info.get("slug", "").strip()
         removed = await db.remove_watch(user_ident.telegram_id, slug)
         return web.json_response({"removed": removed})
 
-    async def create_invoice(request: web.Request) -> web.Response:
+    async def get_wallet_watches(request: web.Request) -> web.Response:
         user_ident = await _resolve_user(request)
         if not user_ident:
             return web.json_response({"error": "Unauthorized"}, status=401)
+        if user_ident.telegram_id <= 0:
+            return web.json_response({"items": []})
+        items = await db.list_wallet_watches(user_ident.telegram_id)
+        return web.json_response({"items": items})
+
+    async def add_wallet_watch(request: web.Request) -> web.Response:
+        user_ident = await _resolve_user(request, require_write=True)
+        if not user_ident:
+            return web.json_response(
+                {"error": "Open inside @PolySignL_bot in Telegram to follow wallets."}, status=401
+            )
+        body = await request.json()
+        wallet = str(body.get("wallet") or "").strip().lower()
+        label = str(body.get("label") or "").strip() or (
+            f"{wallet[:6]}...{wallet[-4:]}" if len(wallet) >= 12 else wallet
+        )
+        if not wallet.startswith("0x") or len(wallet) < 10:
+            return web.json_response({"error": "Invalid wallet address."}, status=400)
+
+        user_row, is_pro = await _resolve_pro_flag(user_ident)
+        watches = await db.list_wallet_watches(user_ident.telegram_id)
+        limit = 20 if is_pro else 1
+        if len(watches) >= limit and not any(w["wallet"] == wallet for w in watches):
+            return web.json_response(
+                {"error": f"Wallet watch limit reached ({limit} slot on current plan)."}, status=403
+            )
+        await db.add_wallet_watch(user_ident.telegram_id, wallet, label)
+        return web.json_response({"wallet": wallet, "label": label})
+
+    async def delete_wallet_watch(request: web.Request) -> web.Response:
+        user_ident = await _resolve_user(request, require_write=True)
+        if not user_ident:
+            return web.json_response({"error": "Unauthorized"}, status=401)
+        wallet = request.match_info.get("wallet", "").strip().lower()
+        removed = await db.remove_wallet_watch(user_ident.telegram_id, wallet)
+        return web.json_response({"removed": removed})
+
+    async def create_invoice(request: web.Request) -> web.Response:
+        user_ident = await _resolve_user(request, require_write=True)
+        if not user_ident:
+            return web.json_response(
+                {"error": "Open inside @PolySignL_bot in Telegram to upgrade."}, status=401
+            )
         body = await request.json()
         tier = str(body.get("tier") or "")
         plan_map = {
@@ -292,7 +431,7 @@ def create_webapp(
         )
 
     async def verify_invoice(request: web.Request) -> web.Response:
-        user_ident = await _resolve_user(request)
+        user_ident = await _resolve_user(request, require_write=True)
         if not user_ident:
             return web.json_response({"error": "Unauthorized"}, status=401)
         inv_id = request.match_info.get("invoice_id", "").strip()
@@ -329,11 +468,15 @@ def create_webapp(
     app.router.add_static("/static", STATIC_DIR)
     app.router.add_get("/api/overview", overview)
     app.router.add_get("/api/signals", list_signals)
+    app.router.add_get("/api/stream", stream_signals)
     app.router.add_get("/api/signals/{id}/card.png", signal_card_png)
     app.router.add_post("/api/filters", update_filters)
     app.router.add_get("/api/watchlist", get_watchlist)
     app.router.add_post("/api/watchlist", add_watchlist)
     app.router.add_delete("/api/watchlist/{slug}", delete_watchlist)
+    app.router.add_get("/api/wallet-watches", get_wallet_watches)
+    app.router.add_post("/api/wallet-watches", add_wallet_watch)
+    app.router.add_delete("/api/wallet-watches/{wallet}", delete_wallet_watch)
     app.router.add_post("/api/invoices", create_invoice)
     app.router.add_post("/api/invoices/{invoice_id}/verify", verify_invoice)
     return app

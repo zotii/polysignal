@@ -8,6 +8,7 @@ __pycache__/
 # Secrets & local state
 .env
 data/
+bin/
 *.db
 *.db-wal
 *.db-shm

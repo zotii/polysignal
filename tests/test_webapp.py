@@ -108,6 +108,41 @@ async def test_webapp_api_endpoints() -> None:
             sigs = await r_sig.json()
             assert len(sigs["signals"]) == 1
             assert sigs["signals"][0]["market_title"] == "Will BTC close above $120k?"
+            # Free tier locks FRESH_INSIDER wallet address
+            assert sigs["signals"][0]["wallet_locked"] is True
+            assert sigs["signals"][0]["wallet"] == ""
+
+            # Filter by side=BUY&min_usd=5000
+            r_buy = await client.get("/api/signals?side=BUY&min_usd=5000")
+            assert r_buy.status == 200
+            assert len((await r_buy.json())["signals"]) == 1
+            r_sell = await client.get("/api/signals?side=SELL")
+            assert r_sell.status == 200
+            assert len((await r_sell.json())["signals"]) == 0
+
+            # Wallet-watch CRUD + free-tier 1-slot limit
+            w1 = await client.post(
+                "/api/wallet-watches",
+                json={"wallet": "0x1111111111111111111111111111111111111111", "label": "0x1111...1111"},
+            )
+            assert w1.status == 200
+            w2 = await client.post(
+                "/api/wallet-watches",
+                json={"wallet": "0x2222222222222222222222222222222222222222", "label": "0x2222...2222"},
+            )
+            assert w2.status == 403
+            wl = await client.get("/api/wallet-watches")
+            assert len((await wl.json())["items"]) == 1
+            wdel = await client.delete("/api/wallet-watches/0x1111111111111111111111111111111111111111")
+            assert wdel.status == 200
+
+            # Grant Pro -> FRESH_INSIDER wallet unlocks
+            await db.grant_plan(7808795546, "pro", 30)
+            r_sig_pro = await client.get("/api/signals?kind=ALL&sports=0")
+            assert r_sig_pro.status == 200
+            pro_sig = (await r_sig_pro.json())["signals"][0]
+            assert pro_sig["wallet_locked"] is False
+            assert pro_sig["wallet"] == "0x1111111111111111111111111111111111111111"
 
             r_card = await client.get("/api/signals/1/card.png")
             assert r_card.status == 200

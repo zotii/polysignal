@@ -37,7 +37,28 @@
             <button class="nav-pill" data-tab="filters" data-i18n="nav_filters">Filters</button>
             <button class="nav-pill" data-tab="pro" data-i18n="nav_pro">Pro</button>
           </nav>
-          <button class="lang-btn mono" id="lang-cycle-btn" type="button" aria-label="Switch language">EN</button>
+          <div class="lang-dropdown" id="lang-dropdown">
+            <button class="lang-btn mono" id="lang-menu-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Switch language">
+              <span id="lang-cycle-label">EN</span>
+              <svg class="icon-12 lang-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M6 9l6 6 6-6"></path>
+              </svg>
+            </button>
+            <div class="lang-popover" id="lang-popover" role="menu" aria-label="Language">
+              <button class="lang-option is-active" type="button" role="menuitem" data-lang="en">
+                <span class="mono lang-opt-code">EN</span>
+                <span>English</span>
+              </button>
+              <button class="lang-option" type="button" role="menuitem" data-lang="uk">
+                <span class="mono lang-opt-code">УКР</span>
+                <span>Українська</span>
+              </button>
+              <button class="lang-option" type="button" role="menuitem" data-lang="ru">
+                <span class="mono lang-opt-code">РУС</span>
+                <span>Русский</span>
+              </button>
+            </div>
+          </div>
           <span class="plan-badge" id="plan-pill">Free</span>
         </div>
       </div>
@@ -92,10 +113,14 @@
               <button class="kind-pill" data-kind="CONVICTION_WHALE" data-i18n="kind_whales">Whales</button>
               <button class="kind-pill" data-kind="ODDS_SPIKE" data-i18n="kind_spikes">Spikes</button>
             </div>
-            <button class="sports-pill" id="sports-toggle" aria-pressed="false">
-              <span class="sports-dot" aria-hidden="true"></span>
-              <span data-i18n="sports_label">Sports</span>
-            </button>
+            <div class="quick-toggles">
+              <button class="sports-pill mono" id="buy-only-toggle" aria-pressed="false">BUY</button>
+              <button class="sports-pill mono" id="size-quick-btn" type="button">$0+</button>
+              <button class="sports-pill" id="sports-toggle" aria-pressed="false">
+                <span class="sports-dot" aria-hidden="true"></span>
+                <span data-i18n="sports_label">Sports</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -105,6 +130,7 @@
             <div class="signal-tape" id="signal-tape">
               <div class="empty-state" data-i18n="loading_flow">Loading live Polymarket flow...</div>
             </div>
+            <div class="kbd-hint mono" data-i18n="kbd_hint">J / K select · Enter open market</div>
           </div>
 
           <!-- Desktop Sticky Inspector / Mobile Bottom Sheet -->
@@ -146,6 +172,17 @@
           </form>
           <p class="form-status" id="watch-status" hidden></p>
           <div class="watch-list" id="watch-list"></div>
+        </div>
+
+        <div class="panel-card wallet-watch-card">
+          <div class="panel-header">
+            <div>
+              <span class="eyebrow" data-i18n="wallet_watch_eyebrow">Wallet Radar</span>
+              <h2 class="panel-title" data-i18n="wallet_watch_title">Tracked Wallets</h2>
+            </div>
+            <span class="quota-chip mono" id="wallet-watch-quota">0 / 1 slots</span>
+          </div>
+          <div class="watch-list" id="wallet-watch-list"></div>
         </div>
       </section>
 
@@ -194,7 +231,10 @@
 
           <div class="setting-row">
             <div>
-              <div class="setting-title" data-i18n="alerts_filter_title">Instant DM Alerts</div>
+              <div class="setting-title">
+                <span data-i18n="alerts_filter_title">Instant DM Alerts</span>
+                <span class="pro-tag mono" id="alerts-pro-tag" hidden>PRO</span>
+              </div>
               <div class="setting-desc" data-i18n="alerts_filter_desc">Deliver real-time (&lt;2s) Telegram alerts directly to your bot chat on Pro/Server plans.</div>
             </div>
             <button class="toggle-pill" id="filter-alerts-btn" aria-pressed="true">On</button>

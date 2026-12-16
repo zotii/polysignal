@@ -10,6 +10,7 @@
   }
 
   const initData = tg ? tg.initData || "" : "";
+  const QUICK_USD_STEPS = [0, 2000, 5000, 10000];
 
   const I18N = {
     en: {
@@ -34,6 +35,7 @@
       kind_whales: "Whales",
       kind_spikes: "Spikes",
       sports_label: "Sports",
+      kbd_hint: "J / K select · Enter open market",
       loading_flow: "Loading live Polymarket flow...",
       empty_signals: "No signals match your current filters. Try toggling Sports or lowering Min Size.",
       inspector_title: "Signal Inspector",
@@ -44,6 +46,9 @@
       watch_add_btn: "Add Watch",
       watch_empty: "No markets watched yet. Paste any Polymarket URL above.",
       watch_slots: "{used} / {limit} slots",
+      wallet_watch_eyebrow: "Wallet Radar",
+      wallet_watch_title: "Tracked Wallets",
+      wallet_watch_empty: "No wallets followed yet. Open any signal and tap Follow Wallet.",
       remove: "Remove",
       filters_eyebrow: "Alert Thresholds",
       filters_title: "Feed & Notification Filters",
@@ -55,6 +60,7 @@
       sports_filter_desc: "Show NBA, CS2, UFC, and soccer fills alongside politics, macro, and crypto.",
       alerts_filter_title: "Instant DM Alerts",
       alerts_filter_desc: "Deliver real-time (<2s) Telegram alerts directly to your bot chat on Pro/Server plans.",
+      alerts_pro_required: "Instant DM alerts require a Pro or Server pass.",
       on: "On",
       off: "Off",
       pro_eyebrow: "Zero-KYC Crypto Checkout",
@@ -93,12 +99,18 @@
       odds_lbl: "Odds",
       size_lbl: "Position Size",
       wallet_lbl: "Wallet",
+      now_price: "now {p}",
+      wallet_pro_locked: "Insider Pro",
+      unlock_wallet_cta: "Unlock with Pro",
       orderbook_spike: "Orderbook Spike",
       orderbook_velocity: "Orderbook Velocity",
       open_polymarket: "Open on Polymarket",
       trade_now: "Open market on Polymarket",
       add_watch_btn: "+ Watchlist",
       watching_btn: "Watching",
+      follow_wallet_btn: "Follow Wallet",
+      following_wallet_btn: "Following",
+      share_btn: "Share",
       png_card_btn: "PNG Receipt Card",
       card_generating: "Generating PNG receipt card...",
       card_error: "Could not render PNG card.",
@@ -133,6 +145,7 @@
       kind_whales: "Кити",
       kind_spikes: "Стрибки",
       sports_label: "Спорт",
+      kbd_hint: "J / K вибір · Enter відкрити ринок",
       loading_flow: "Завантаження живого потоку Polymarket...",
       empty_signals: "За цими фільтрами сигналів немає. Спробуйте увімкнути Спорт або зменшити мін. суму.",
       inspector_title: "Інспектор сигналу",
@@ -143,6 +156,9 @@
       watch_add_btn: "Додати",
       watch_empty: "Список обраного порожній. Вставте посилання Polymarket вище.",
       watch_slots: "{used} / {limit} слотів",
+      wallet_watch_eyebrow: "Радар гаманців",
+      wallet_watch_title: "Відстежувані гаманці",
+      wallet_watch_empty: "Ще немає відстежуваних гаманців. Відкрийте сигнал і натисніть Стежити.",
       remove: "Видалити",
       filters_eyebrow: "Пороги сповіщень",
       filters_title: "Фільтри стрічки та бота",
@@ -154,6 +170,7 @@
       sports_filter_desc: "Відображати NBA, CS2, UFC і футбол разом із політикою, макро та крипто.",
       alerts_filter_title: "Миттєві сповіщення в DM",
       alerts_filter_desc: "Надсилати алерти в реальному часі (<2с) у чат бота на тарифах Pro / Server.",
+      alerts_pro_required: "Миттєві сповіщення в DM доступні на тарифах Pro або Server.",
       on: "Увімк",
       off: "Вимк",
       pro_eyebrow: "Оплата без KYC",
@@ -192,12 +209,18 @@
       odds_lbl: "Коефіцієнт",
       size_lbl: "Розмір угоди",
       wallet_lbl: "Гаманець",
+      now_price: "зараз {p}",
+      wallet_pro_locked: "Інсайдер Pro",
+      unlock_wallet_cta: "Відкрити з Pro",
       orderbook_spike: "Стрибок стакану",
       orderbook_velocity: "Швидкість стакану",
       open_polymarket: "Відкрити на Polymarket",
       trade_now: "Відкрити ринок на Polymarket",
       add_watch_btn: "+ В обране",
       watching_btn: "В обраному",
+      follow_wallet_btn: "Стежити за гаманцем",
+      following_wallet_btn: "Стежите",
+      share_btn: "Поділитися",
       png_card_btn: "PNG-картка",
       card_generating: "Генерація PNG-картки...",
       card_error: "Не вдалося згенерувати PNG-картку.",
@@ -232,6 +255,7 @@
       kind_whales: "Киты",
       kind_spikes: "Скачки",
       sports_label: "Спорт",
+      kbd_hint: "J / K выбор · Enter открыть рынок",
       loading_flow: "Загрузка живого потока Polymarket...",
       empty_signals: "По текущим фильтрам сигналов нет. Попробуйте включить Спорт или снизить мин. сумму.",
       inspector_title: "Инспектор сигнала",
@@ -242,6 +266,9 @@
       watch_add_btn: "Добавить",
       watch_empty: "Список избранного пуст. Вставьте ссылку Polymarket выше.",
       watch_slots: "{used} / {limit} слотов",
+      wallet_watch_eyebrow: "Радар кошельков",
+      wallet_watch_title: "Отслеживаемые кошельки",
+      wallet_watch_empty: "Пока нет отслеживаемых кошельков. Откройте сигнал и нажмите Следить.",
       remove: "Удалить",
       filters_eyebrow: "Пороги уведомлений",
       filters_title: "Фильтры ленты и бота",
@@ -253,6 +280,7 @@
       sports_filter_desc: "Показывать NBA, CS2, UFC и футбол вместе с политикой, макро и крипто.",
       alerts_filter_title: "Мгновенные алерты в DM",
       alerts_filter_desc: "Отправлять алерты в реальном времени (<2с) в чат бота на тарифах Pro / Server.",
+      alerts_pro_required: "Мгновенные алерты в DM доступны на тарифах Pro или Server.",
       on: "Вкл",
       off: "Выкл",
       pro_eyebrow: "Оплата без KYC",
@@ -291,12 +319,18 @@
       odds_lbl: "Коэффициент",
       size_lbl: "Размер сделки",
       wallet_lbl: "Кошелёк",
+      now_price: "сейчас {p}",
+      wallet_pro_locked: "Инсайдер Pro",
+      unlock_wallet_cta: "Открыть с Pro",
       orderbook_spike: "Скачок стакана",
       orderbook_velocity: "Скорость стакана",
       open_polymarket: "Открыть на Polymarket",
       trade_now: "Открыть рынок на Polymarket",
       add_watch_btn: "+ В избранное",
       watching_btn: "В избранном",
+      follow_wallet_btn: "Следить за кошельком",
+      following_wallet_btn: "Отслеживается",
+      share_btn: "Поделиться",
       png_card_btn: "PNG-карточка",
       card_generating: "Генерация PNG-карточки...",
       card_error: "Не удалось создать PNG-карточку.",
@@ -323,20 +357,26 @@
   const state = {
     tab: "feed",
     kind: "ALL",
+    buyOnly: false,
+    quickMinUsd: 0,
     includeSports: false,
     search: "",
     minUsd: 3000,
     alertsEnabled: true,
     lang: detectInitialLang(),
     plan: "free",
+    isPro: false,
+    botUsername: "PolySignL_bot",
     signals: [],
     selectedId: null,
+    newIds: new Set(),
     overview: null,
     invoice: null,
   };
 
   let tonPollTimer = null;
   let toastTimer = null;
+  let sseSource = null;
 
   function t(key, vars = {}) {
     const dict = I18N[state.lang] || I18N.en;
@@ -375,7 +415,7 @@
     }
     toastTimer = setTimeout(() => {
       el.hidden = true;
-    }, opts.durationMs || 4000);
+    }, opts.durationMs || 4200);
   }
 
   function stopTonAutoPoll() {
@@ -385,11 +425,21 @@
     }
   }
 
+  function closeLangMenu() {
+    const btn = document.getElementById("lang-menu-btn");
+    const pop = document.getElementById("lang-popover");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+    if (pop) pop.classList.remove("is-open");
+  }
+
   function applyTranslations() {
     document.documentElement.lang = state.lang;
-    const cycleBtn = document.getElementById("lang-cycle-btn");
-    if (cycleBtn) cycleBtn.textContent = t("lang_code");
+    const cycleLabel = document.getElementById("lang-cycle-label");
+    if (cycleLabel) cycleLabel.textContent = t("lang_code");
 
+    document.querySelectorAll(".lang-option").forEach((opt) => {
+      opt.classList.toggle("is-active", opt.dataset.lang === state.lang);
+    });
     document.querySelectorAll("#lang-seg-group .seg-btn").forEach((btn) => {
       btn.classList.toggle("is-active", btn.dataset.lang === state.lang);
     });
@@ -436,6 +486,7 @@
     state.lang = lang;
     localStorage.setItem("polysignal_lang", lang);
     haptic("selection");
+    closeLangMenu();
     applyTranslations();
     if (persist) {
       api("/api/filters", {
@@ -507,6 +558,21 @@
     `;
   }
 
+  function matchesCurrentFilters(s) {
+    if (state.kind !== "ALL" && s.kind !== state.kind) return false;
+    if (!state.includeSports && s.is_sports) return false;
+    if (state.buyOnly && String(s.side || "").toUpperCase() !== "BUY") return false;
+    if (state.quickMinUsd > 0 && s.kind !== "ODDS_SPIKE" && Number(s.notional_usdc || 0) < state.quickMinUsd) {
+      return false;
+    }
+    if (state.search.trim()) {
+      const q = state.search.trim().toLowerCase();
+      const hay = `${s.market_title || ""} ${s.market_slug || ""} ${s.wallet_label || ""}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  }
+
   function renderSignals() {
     const container = document.getElementById("signal-tape");
     if (!state.signals.length) {
@@ -516,12 +582,22 @@
     container.innerHTML = state.signals
       .map((s) => {
         const isSelected = state.selectedId === s.id;
+        const isNew = state.newIds.has(s.id);
         const meta = kindMeta(s.kind);
         const isBuy = String(s.side || "").toUpperCase() === "BUY";
         const oddsStr =
           s.previous_price !== null && s.previous_price !== undefined
             ? `${(s.previous_price * 100).toFixed(1)}¢ → ${(s.price * 100).toFixed(1)}¢`
             : `${(s.price * 100).toFixed(1)}¢`;
+
+        let liveChip = "";
+        if (s.current_price !== null && s.current_price !== undefined) {
+          const diffNow = s.current_price - s.price;
+          if (Math.abs(diffNow) >= 0.005) {
+            const cls = diffNow >= 0 ? "delta-buy" : "delta-sell";
+            liveChip = `<span class="live-delta-chip mono ${cls}">→ ${(s.current_price * 100).toFixed(1)}¢</span>`;
+          }
+        }
 
         let rightMetric = "";
         if (s.notional_usdc > 0) {
@@ -531,20 +607,29 @@
           rightMetric = `<span class="size-text mono ${diffC >= 0 ? "delta-buy" : "delta-sell"}">${diffC >= 0 ? "+" : ""}${diffC.toFixed(1)}¢</span>`;
         }
 
+        const walletChip = s.wallet_locked
+          ? `<button class="wallet-lock-pill mono" type="button" data-unlock-pro="1">
+               <svg class="icon-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+               <span>${esc(t("wallet_pro_locked"))}</span>
+             </button>`
+          : s.wallet
+            ? `<span class="meta-text mono">· ${esc(s.wallet_label)}</span>`
+            : "";
+
         const extraWalletChip =
-          s.wallet_win_rate !== null && s.wallet_win_rate !== undefined
+          !s.wallet_locked && s.wallet_win_rate !== null && s.wallet_win_rate !== undefined
             ? `<span class="meta-text mono">· WR ${Math.round(Number(s.wallet_win_rate) * 100)}%</span>`
-            : s.wallet_age_hours !== null && s.wallet_age_hours !== undefined && s.wallet_age_hours <= 48
+            : !s.wallet_locked && s.wallet_age_hours !== null && s.wallet_age_hours !== undefined && s.wallet_age_hours <= 48
               ? `<span class="meta-text mono">· ${Number(s.wallet_age_hours).toFixed(1)}h</span>`
               : "";
 
         return `
-          <article class="signal-row ${isSelected ? "is-selected" : ""}" data-id="${s.id}" tabindex="0">
+          <article class="signal-row ${isSelected ? "is-selected" : ""} ${isNew ? "is-new" : ""}" data-id="${s.id}" tabindex="0">
             <div class="row-top">
               <div class="row-badges">
                 <span class="type-badge ${meta.cls}">${esc(meta.label)}</span>
                 <span class="meta-text mono">${esc(t("score_short", { score: s.severity }))}</span>
-                ${s.wallet ? `<span class="meta-text mono">· ${esc(s.wallet_label)}</span>` : ""}
+                ${walletChip}
                 ${extraWalletChip}
               </div>
               <span class="meta-text mono">${esc(timeAgo(s.detected_at))}</span>
@@ -554,6 +639,7 @@
               <div class="exec-left">
                 <span class="side-pill ${isBuy ? "is-buy" : "is-sell"}">${esc(s.side)} ${esc(s.outcome)}</span>
                 <span class="odds-text mono">${oddsStr}</span>
+                ${liveChip}
               </div>
               <div class="exec-right">
                 ${rightMetric}
@@ -597,18 +683,31 @@
 
     const meta = kindMeta(sig.kind);
     const isBuy = String(sig.side || "").toUpperCase() === "BUY";
-    const oddsVal =
+    let oddsVal =
       sig.previous_price !== null && sig.previous_price !== undefined
         ? `${(sig.previous_price * 100).toFixed(1)}¢ → ${(sig.price * 100).toFixed(1)}¢`
         : `${(sig.price * 100).toFixed(1)}¢`;
+    if (sig.current_price !== null && sig.current_price !== undefined) {
+      oddsVal += ` (${t("now_price", { p: `${(sig.current_price * 100).toFixed(1)}¢` })})`;
+    }
 
-    const walletHtml = sig.wallet
-      ? `<a href="${esc(sig.wallet_profile_url)}" target="_blank" rel="noopener">${esc(sig.wallet_label)}</a>`
-      : esc(sig.wallet_label || t("orderbook_velocity"));
+    const walletHtml = sig.wallet_locked
+      ? `<button class="wallet-lock-pill mono" type="button" id="detail-unlock-pro-btn">
+           <svg class="icon-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+           <span>${esc(t("unlock_wallet_cta"))}</span>
+         </button>`
+      : sig.wallet
+        ? `<a href="${esc(sig.wallet_profile_url)}" target="_blank" rel="noopener">${esc(sig.wallet_label)}</a>`
+        : esc(sig.wallet_label || t("orderbook_velocity"));
 
     const reasonsHtml = (sig.reason_lines || [])
       .map((r) => `<li>${esc(r)}</li>`)
       .join("");
+
+    const followBtnHtml =
+      sig.wallet && !sig.wallet_locked
+        ? `<button class="btn-secondary" id="follow-wallet-btn">${esc(t("follow_wallet_btn"))}</button>`
+        : "";
 
     content.innerHTML = `
       <div class="drawer-sticky-head">
@@ -630,7 +729,7 @@
         </div>
         <div class="detail-cell">
           <span class="cell-label">${esc(t("odds_lbl"))}</span>
-          <span class="detail-val mono">${oddsVal}</span>
+          <span class="detail-val mono">${esc(oddsVal)}</span>
         </div>
         <div class="detail-cell">
           <span class="cell-label">${esc(t("size_lbl"))}</span>
@@ -645,12 +744,16 @@
       <div class="detail-actions">
         <a class="btn-primary" href="${esc(sig.polymarket_url)}" target="_blank" rel="noopener">${esc(t("open_polymarket"))}</a>
         <button class="btn-secondary" id="watch-from-detail-btn" data-slug="${esc(sig.event_slug || sig.market_slug)}">${esc(t("add_watch_btn"))}</button>
+        ${followBtnHtml}
         <button class="btn-secondary" id="render-card-btn" data-id="${sig.id}">${esc(t("png_card_btn"))}</button>
+        <button class="btn-secondary" id="share-signal-btn">${esc(t("share_btn"))}</button>
       </div>
       <div id="card-preview-slot"></div>
     `;
 
     document.getElementById("close-drawer-btn").addEventListener("click", closeDetail);
+    document.getElementById("detail-unlock-pro-btn")?.addEventListener("click", () => switchTab("pro"));
+
     document.getElementById("render-card-btn").addEventListener("click", () => {
       haptic("selection");
       const slot = document.getElementById("card-preview-slot");
@@ -667,6 +770,38 @@
       };
       img.src = `/api/signals/${sig.id}/card.png?t=${Date.now()}`;
     });
+
+    document.getElementById("share-signal-btn").addEventListener("click", () => {
+      haptic("selection");
+      const shareText = `${sig.market_title} — ${sig.side} ${sig.outcome} @ ${(sig.price * 100).toFixed(1)}c via @${state.botUsername}`;
+      const url = `https://t.me/share/url?url=${encodeURIComponent(sig.polymarket_url)}&text=${encodeURIComponent(shareText)}`;
+      if (tg?.openTelegramLink) {
+        tg.openTelegramLink(url);
+      } else {
+        window.open(url, "_blank", "noopener");
+      }
+    });
+
+    document.getElementById("follow-wallet-btn")?.addEventListener("click", async (ev) => {
+      const btn = ev.currentTarget;
+      btn.disabled = true;
+      try {
+        await api("/api/wallet-watches", {
+          method: "POST",
+          body: JSON.stringify({ wallet: sig.wallet, label: sig.wallet_label }),
+        });
+        haptic("success");
+        btn.textContent = t("following_wallet_btn");
+      } catch (err) {
+        btn.disabled = false;
+        haptic("error");
+        showToast(
+          err.message,
+          err.status === 403 ? { actionLabel: t("upgrade_cta"), onAction: () => switchTab("pro") } : {}
+        );
+      }
+    });
+
     document.getElementById("watch-from-detail-btn").addEventListener("click", async (ev) => {
       const btn = ev.currentTarget;
       btn.disabled = true;
@@ -680,7 +815,10 @@
       } catch (err) {
         btn.disabled = false;
         haptic("error");
-        showToast(err.message, err.status === 403 ? { actionLabel: t("upgrade_cta"), onAction: () => switchTab("pro") } : {});
+        showToast(
+          err.message,
+          err.status === 403 ? { actionLabel: t("upgrade_cta"), onAction: () => switchTab("pro") } : {}
+        );
       }
     });
   }
@@ -707,14 +845,17 @@
     document.getElementById("streams-count").textContent =
       data.streams_count > 0 ? `${t("live")} · ${data.streams_count}` : t("live");
 
-    const isPro =
-      (state.plan === "pro" || state.plan === "server") &&
-      Number(data.user.expires_at || 0) > Date.now() / 1000;
+    const isPro = Boolean(data.user.is_pro);
+    state.isPro = isPro;
+    state.botUsername = data.bot_username || "PolySignL_bot";
     const label = isPro ? state.plan.toUpperCase() : t("plan_free");
     const pill = document.getElementById("plan-pill");
     pill.textContent = label;
     pill.classList.toggle("is-pro", isPro);
     document.getElementById("pro-plan-status").textContent = t("current_plan", { plan: label });
+
+    const proTag = document.getElementById("alerts-pro-tag");
+    if (proTag) proTag.hidden = isPro;
   }
 
   async function loadOverview() {
@@ -739,6 +880,15 @@
     const sportsQuick = document.getElementById("sports-toggle");
     sportsQuick.setAttribute("aria-pressed", String(state.includeSports));
 
+    const buyQuick = document.getElementById("buy-only-toggle");
+    if (buyQuick) buyQuick.setAttribute("aria-pressed", String(state.buyOnly));
+
+    const sizeQuick = document.getElementById("size-quick-btn");
+    if (sizeQuick) {
+      sizeQuick.textContent = state.quickMinUsd > 0 ? `$${state.quickMinUsd / 1000}K+` : "$0+";
+      sizeQuick.classList.toggle("is-active", state.quickMinUsd > 0);
+    }
+
     const filterSports = document.getElementById("filter-sports-btn");
     filterSports.setAttribute("aria-pressed", String(state.includeSports));
     filterSports.textContent = state.includeSports ? t("on") : t("off");
@@ -755,7 +905,9 @@
   async function loadSignals() {
     const params = new URLSearchParams({
       kind: state.kind,
+      side: state.buyOnly ? "BUY" : "ALL",
       sports: state.includeSports ? "1" : "0",
+      min_usd: String(state.quickMinUsd || 0),
       q: state.search,
       limit: "40",
     });
@@ -764,33 +916,92 @@
     renderSignals();
   }
 
+  function connectSse() {
+    if (sseSource || typeof EventSource === "undefined") return;
+    try {
+      sseSource = new EventSource("/api/stream");
+      sseSource.onmessage = (ev) => {
+        if (!ev.data) return;
+        let sig = null;
+        try {
+          sig = JSON.parse(ev.data);
+        } catch (_) {
+          return;
+        }
+        if (!sig || !sig.id || state.signals.some((x) => x.id === sig.id)) return;
+        if (!matchesCurrentFilters(sig)) return;
+        state.newIds.add(sig.id);
+        state.signals = [sig, ...state.signals].slice(0, 50);
+        if (state.tab === "feed") {
+          renderSignals();
+        }
+        setTimeout(() => state.newIds.delete(sig.id), 1500);
+      };
+      sseSource.onerror = () => {
+        if (sseSource) {
+          sseSource.close();
+          sseSource = null;
+        }
+        setTimeout(connectSse, 5000);
+      };
+    } catch (_) {}
+  }
+
   async function loadWatchlist() {
-    const data = await api("/api/watchlist");
-    const items = data.items || [];
-    const limit = state.plan === "pro" || state.plan === "server" ? 20 : 1;
+    const limit = state.isPro ? 20 : 1;
+    const [mktData, walData] = await Promise.all([
+      api("/api/watchlist"),
+      api("/api/wallet-watches"),
+    ]);
+
+    const items = mktData.items || [];
     document.getElementById("watch-quota").textContent = t("watch_slots", { used: items.length, limit });
     const list = document.getElementById("watch-list");
     if (!items.length) {
       list.innerHTML = `<div class="empty-state">${esc(t("watch_empty"))}</div>`;
-      return;
+    } else {
+      list.innerHTML = items
+        .map(
+          (w) => `
+        <div class="watch-item">
+          <div>
+            <div class="setting-title">${esc(w.question)}</div>
+            <div class="meta-text mono">${esc(w.slug)}</div>
+          </div>
+          <button class="btn-mini unwatch-btn" data-slug="${esc(w.slug)}">${esc(t("remove"))}</button>
+        </div>`
+        )
+        .join("");
     }
-    list.innerHTML = items
-      .map(
-        (w) => `
-      <div class="watch-item">
-        <div>
-          <div class="setting-title">${esc(w.question)}</div>
-          <div class="meta-text mono">${esc(w.slug)}</div>
-        </div>
-        <button class="btn-mini unwatch-btn" data-slug="${esc(w.slug)}">${esc(t("remove"))}</button>
-      </div>`
-      )
-      .join("");
+
+    const walItems = walData.items || [];
+    document.getElementById("wallet-watch-quota").textContent = t("watch_slots", {
+      used: walItems.length,
+      limit,
+    });
+    const walList = document.getElementById("wallet-watch-list");
+    if (!walItems.length) {
+      walList.innerHTML = `<div class="empty-state">${esc(t("wallet_watch_empty"))}</div>`;
+    } else {
+      walList.innerHTML = walItems
+        .map(
+          (w) => `
+        <div class="watch-item">
+          <div>
+            <div class="setting-title mono">${esc(w.label)}</div>
+            <div class="meta-text mono">${esc(w.wallet)}</div>
+          </div>
+          <button class="btn-mini unwatch-wallet-btn" data-wallet="${esc(w.wallet)}">${esc(t("remove"))}</button>
+        </div>`
+        )
+        .join("");
+    }
   }
 
   function switchTab(tab) {
     state.tab = tab;
     haptic("selection");
+    closeLangMenu();
     if (tab !== "pro") stopTonAutoPoll();
     closeDetail();
     document.querySelectorAll(".tab-view").forEach((el) => {
@@ -806,16 +1017,29 @@
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
   });
 
-  document.getElementById("lang-cycle-btn").addEventListener("click", () => {
-    const order = ["en", "uk", "ru"];
-    const next = order[(order.indexOf(state.lang) + 1) % order.length];
-    setLanguage(next);
+  // Animated Language Popover
+  const langMenuBtn = document.getElementById("lang-menu-btn");
+  const langPopover = document.getElementById("lang-popover");
+  langMenuBtn.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    haptic("selection");
+    const nextOpen = !langPopover.classList.contains("is-open");
+    langPopover.classList.toggle("is-open", nextOpen);
+    langMenuBtn.setAttribute("aria-expanded", String(nextOpen));
+  });
+
+  document.querySelectorAll(".lang-option").forEach((opt) => {
+    opt.addEventListener("click", () => setLanguage(opt.dataset.lang));
   });
 
   document.querySelectorAll("#lang-seg-group .seg-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      setLanguage(btn.dataset.lang);
-    });
+    btn.addEventListener("click", () => setLanguage(btn.dataset.lang));
+  });
+
+  document.addEventListener("click", (ev) => {
+    if (!ev.target.closest("#lang-dropdown")) {
+      closeLangMenu();
+    }
   });
 
   document.querySelectorAll(".kind-pill").forEach((btn) => {
@@ -854,13 +1078,40 @@
     await loadSignals();
   }
 
+  document.getElementById("buy-only-toggle").addEventListener("click", () => {
+    haptic("selection");
+    state.buyOnly = !state.buyOnly;
+    syncFilterControls();
+    loadSignals().catch((err) => showToast(err.message));
+  });
+
+  document.getElementById("size-quick-btn").addEventListener("click", () => {
+    haptic("selection");
+    const idx = QUICK_USD_STEPS.indexOf(state.quickMinUsd);
+    state.quickMinUsd = QUICK_USD_STEPS[(idx + 1) % QUICK_USD_STEPS.length];
+    syncFilterControls();
+    loadSignals().catch((err) => showToast(err.message));
+  });
+
   document.getElementById("sports-toggle").addEventListener("click", () => {
-    saveFilterPatch({ include_sports: !state.includeSports }).catch((err) => showToast(err.message));
+    saveFilterPatch({ include_sports: !state.includeSports }).catch(() => {
+      state.includeSports = !state.includeSports;
+      syncFilterControls();
+      loadSignals().catch(() => {});
+    });
   });
   document.getElementById("filter-sports-btn").addEventListener("click", () => {
     saveFilterPatch({ include_sports: !state.includeSports }).catch((err) => showToast(err.message));
   });
   document.getElementById("filter-alerts-btn").addEventListener("click", () => {
+    if (!state.isPro) {
+      haptic("error");
+      showToast(t("alerts_pro_required"), {
+        actionLabel: t("upgrade_cta"),
+        onAction: () => switchTab("pro"),
+      });
+      return;
+    }
     saveFilterPatch({ alerts_enabled: !state.alertsEnabled }).catch((err) => showToast(err.message));
   });
   document.querySelectorAll("#min-bet-group .seg-btn").forEach((btn) => {
@@ -870,6 +1121,11 @@
   });
 
   document.getElementById("signal-tape").addEventListener("click", (ev) => {
+    if (ev.target.closest("[data-unlock-pro]")) {
+      ev.stopPropagation();
+      switchTab("pro");
+      return;
+    }
     if (ev.target.closest(".row-trade-link")) {
       ev.stopPropagation();
       return;
@@ -877,6 +1133,33 @@
     const row = ev.target.closest(".signal-row");
     if (row) openDetail(Number(row.dataset.id));
   });
+
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") {
+      closeLangMenu();
+      closeDetail();
+      return;
+    }
+    const tag = (document.activeElement?.tagName || "").toUpperCase();
+    if (tag === "INPUT" || tag === "TEXTAREA" || state.tab !== "feed" || !state.signals.length) return;
+    if (ev.key === "j" || ev.key === "J") {
+      ev.preventDefault();
+      const idx = state.signals.findIndex((s) => s.id === state.selectedId);
+      const next = state.signals[Math.min(state.signals.length - 1, idx + 1)];
+      if (next) openDetail(next.id, { silent: true });
+    } else if (ev.key === "k" || ev.key === "K") {
+      ev.preventDefault();
+      const idx = state.signals.findIndex((s) => s.id === state.selectedId);
+      const prev = state.signals[Math.max(0, idx <= 0 ? 0 : idx - 1)];
+      if (prev) openDetail(prev.id, { silent: true });
+    } else if (ev.key === "Enter" && state.selectedId !== null) {
+      const sig = state.signals.find((s) => s.id === state.selectedId);
+      if (sig?.polymarket_url) {
+        window.open(sig.polymarket_url, "_blank", "noopener");
+      }
+    }
+  });
+
   document.getElementById("drawer-backdrop").addEventListener("click", closeDetail);
   window.addEventListener("resize", () => {
     if (window.innerWidth >= 1024) {
@@ -913,35 +1196,48 @@
     await loadWatchlist();
   });
 
+  document.getElementById("wallet-watch-list").addEventListener("click", async (ev) => {
+    const btn = ev.target.closest(".unwatch-wallet-btn");
+    if (!btn) return;
+    haptic("selection");
+    await api(`/api/wallet-watches/${encodeURIComponent(btn.dataset.wallet)}`, { method: "DELETE" });
+    await loadWatchlist();
+  });
+
   document.querySelectorAll(".buy-tier-btn").forEach((btn) => {
     btn.addEventListener("click", async () => {
       stopTonAutoPoll();
       haptic("selection");
-      const inv = await api("/api/invoices", {
-        method: "POST",
-        body: JSON.stringify({ tier: btn.dataset.tier }),
-      });
-      state.invoice = inv;
-      document.getElementById("invoice-box").hidden = false;
-      document.getElementById("inv-title").textContent = t("invoice_title", {
-        id: inv.invoice_id,
-        plan: inv.plan.toUpperCase(),
-      });
-      document.getElementById("inv-amount").textContent = `$${Number(inv.amount_usdc).toFixed(2)}`;
-      document.getElementById("inv-memo").textContent = inv.memo;
+      try {
+        const inv = await api("/api/invoices", {
+          method: "POST",
+          body: JSON.stringify({ tier: btn.dataset.tier }),
+        });
+        state.invoice = inv;
+        document.getElementById("invoice-box").hidden = false;
+        document.getElementById("inv-title").textContent = t("invoice_title", {
+          id: inv.invoice_id,
+          plan: inv.plan.toUpperCase(),
+        });
+        document.getElementById("inv-amount").textContent = `$${Number(inv.amount_usdc).toFixed(2)}`;
+        document.getElementById("inv-memo").textContent = inv.memo;
 
-      const hasTon = Boolean(inv.ton_address);
-      const hasPoly = Boolean(inv.polygon_address);
-      document.getElementById("rail-ton").hidden = !hasTon;
-      document.getElementById("rail-poly").hidden = !hasPoly;
-      document.getElementById("rail-unconfigured").hidden = hasTon || hasPoly;
-      if (hasTon) {
-        document.getElementById("inv-ton-addr").textContent = inv.ton_address;
-        document.getElementById("open-ton-wallet-btn").href =
-          `ton://transfer/${encodeURIComponent(inv.ton_address)}?text=${encodeURIComponent(inv.memo)}`;
+        const hasTon = Boolean(inv.ton_address);
+        const hasPoly = Boolean(inv.polygon_address);
+        document.getElementById("rail-ton").hidden = !hasTon;
+        document.getElementById("rail-poly").hidden = !hasPoly;
+        document.getElementById("rail-unconfigured").hidden = hasTon || hasPoly;
+        if (hasTon) {
+          document.getElementById("inv-ton-addr").textContent = inv.ton_address;
+          document.getElementById("open-ton-wallet-btn").href =
+            `ton://transfer/${encodeURIComponent(inv.ton_address)}?text=${encodeURIComponent(inv.memo)}`;
+        }
+        if (hasPoly) document.getElementById("inv-poly-addr").textContent = inv.polygon_address;
+        document.getElementById("inv-status").hidden = true;
+      } catch (err) {
+        haptic("error");
+        showToast(err.message);
       }
-      if (hasPoly) document.getElementById("inv-poly-addr").textContent = inv.polygon_address;
-      document.getElementById("inv-status").hidden = true;
     });
   });
 
@@ -977,6 +1273,7 @@
         plan: String(res.plan || "").toUpperCase(),
       });
       await loadOverview();
+      await loadSignals();
       return true;
     } catch (err) {
       if (!silent) {
@@ -1016,11 +1313,11 @@
     applyTranslations();
     await loadOverview();
     await loadSignals();
+    connectSse();
     setInterval(() => {
       if (state.tab === "feed") {
         loadOverview().catch(() => {});
-        loadSignals().catch(() => {});
       }
-    }, 15000);
+    }, 30000);
   })();
 })();

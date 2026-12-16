@@ -66,6 +66,15 @@ class Database:
                 PRIMARY KEY (telegram_id, slug)
             );
 
+            CREATE TABLE IF NOT EXISTS wallet_watches (
+                telegram_id INTEGER NOT NULL,
+                wallet TEXT NOT NULL,
+                label TEXT NOT NULL,
+                added_at REAL NOT NULL,
+                PRIMARY KEY (telegram_id, wallet)
+            );
+            CREATE INDEX IF NOT EXISTS idx_wallet_watches_wallet ON wallet_watches(wallet);
+
             CREATE TABLE IF NOT EXISTS signals (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 signal_hash TEXT UNIQUE NOT NULL,
@@ -243,6 +252,44 @@ class Database:
         ) as cur:
             return [int(r["telegram_id"]) for r in await cur.fetchall()]
 
+    # ---- Wallet Watches ----
+
+    async def add_wallet_watch(self, telegram_id: int, wallet: str, label: str) -> None:
+        await self.upsert_user(telegram_id)
+        await self.conn.execute(
+            """
+            INSERT OR REPLACE INTO wallet_watches (telegram_id, wallet, label, added_at)
+            VALUES (?, ?, ?, ?)
+            """,
+            (telegram_id, wallet.strip().lower(), label.strip(), time.time()),
+        )
+        await self.conn.commit()
+
+    async def remove_wallet_watch(self, telegram_id: int, wallet: str) -> bool:
+        cur = await self.conn.execute(
+            "DELETE FROM wallet_watches WHERE telegram_id = ? AND wallet = ?",
+            (telegram_id, wallet.strip().lower()),
+        )
+        await self.conn.commit()
+        return cur.rowcount > 0
+
+    async def list_wallet_watches(self, telegram_id: int) -> list[dict[str, Any]]:
+        async with self.conn.execute(
+            "SELECT * FROM wallet_watches WHERE telegram_id = ? ORDER BY added_at DESC",
+            (telegram_id,),
+        ) as cur:
+            return [dict(r) for r in await cur.fetchall()]
+
+    async def list_watchers_for_wallet(self, wallet: str) -> list[int]:
+        w_norm = wallet.strip().lower()
+        if not w_norm:
+            return []
+        async with self.conn.execute(
+            "SELECT DISTINCT telegram_id FROM wallet_watches WHERE wallet = ?",
+            (w_norm,),
+        ) as cur:
+            return [int(r["telegram_id"]) for r in await cur.fetchall()]
+
     # ---- Signals ----
 
     @staticmethod
@@ -337,6 +384,7 @@ class Database:
         self,
         *,
         kind: str = "ALL",
+        side: str = "ALL",
         include_sports: bool = False,
         search: str = "",
         min_usd: float = 0.0,
@@ -347,6 +395,9 @@ class Database:
         if kind and kind != "ALL":
             clauses.append("kind = ?")
             params.append(kind)
+        if side and side.upper() in ("BUY", "SELL"):
+            clauses.append("UPPER(side) = ?")
+            params.append(side.upper())
         if not include_sports:
             clauses.append("is_sports = 0")
         if min_usd > 0:
