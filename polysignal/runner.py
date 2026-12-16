@@ -149,7 +149,7 @@ class PolySignalRunner:
                     sig_id = await self.db.save_signal(sig)
                     if sig_id is not None:
                         logger.info(
-                            "%s #%d: %s ($%,.0f)",
+                            "%s #%d: %s ($%.0f)",
                             sig.kind.value,
                             sig_id,
                             sig.market_title[:60],
