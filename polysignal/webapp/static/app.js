@@ -49,12 +49,6 @@
     return `$${num.toFixed(0)}`;
   }
 
-  function fmtCompactUsd(val) {
-    const num = Number(val || 0);
-    if (num >= 1000) return `$${(num / 1000).toFixed(1)}K`;
-    return `$${num.toFixed(0)}`;
-  }
-
   function timeAgo(ts) {
     const diff = Math.max(0, Math.floor(Date.now() / 1000 - Number(ts || 0)));
     if (diff < 60) return `${diff}s ago`;
@@ -63,53 +57,26 @@
     return `${Math.floor(diff / 86400)}d ago`;
   }
 
-  function kindLabel(kind) {
+  function kindMeta(kind) {
     switch (kind) {
       case "FRESH_INSIDER":
-        return "INSIDER";
+        return { label: "Insider", cls: "type-FRESH_INSIDER" };
       case "SMART_WALLET":
-        return "SMART";
+        return { label: "Smart Money", cls: "type-SMART_WALLET" };
       case "CONVICTION_WHALE":
-        return "WHALE";
+        return { label: "Whale", cls: "type-CONVICTION_WHALE" };
       case "ODDS_SPIKE":
-        return "SPIKE";
+        return { label: "Odds Spike", cls: "type-ODDS_SPIKE" };
       default:
-        return kind;
+        return { label: kind, cls: "type-ODDS_SPIKE" };
     }
   }
 
-  function renderLedMeter(severity, isHot) {
-    const litCount = Math.max(1, Math.min(5, Math.round((Number(severity || 60) - 55) / 9)));
-    let bars = "";
-    for (let i = 1; i <= 5; i += 1) {
-      let cls = "led-bar";
-      if (i <= litCount) {
-        cls += isHot && i >= 4 ? " is-hot" : " is-lit";
-      }
-      bars += `<span class="${cls}"></span>`;
-    }
-    return `<span class="led-meter" title="Conviction ${severity}/99" aria-label="Score ${severity} of 99">${bars}</span>`;
-  }
-
-  function renderRuler(price, prevPrice, isAccent) {
-    const p = Math.max(1, Math.min(99, price * 100));
-    let spanHtml = "";
-    if (prevPrice !== null && prevPrice !== undefined) {
-      const p0 = Math.max(1, Math.min(99, prevPrice * 100));
-      const left = Math.min(p0, p);
-      const width = Math.max(2, Math.abs(p - p0));
-      spanHtml = `<div class="ruler-span" style="left:${left.toFixed(1)}%;width:${width.toFixed(1)}%"></div>`;
-    }
-    const pinClass = isAccent ? "ruler-pin is-accent" : "ruler-pin";
+  function renderProbBar(price, isBuy) {
+    const pct = Math.max(2, Math.min(98, price * 100));
     return `
-      <div class="ruler-wrap" aria-label="Probability ${p.toFixed(1)} cents">
-        <span class="ruler-cap">0</span>
-        <div class="ruler-track">
-          <div class="ruler-mid"></div>
-          ${spanHtml}
-          <div class="${pinClass}" style="left:${p.toFixed(1)}%"></div>
-        </div>
-        <span class="ruler-cap">100</span>
+      <div class="prob-bar-track" aria-label="Probability ${pct.toFixed(0)} percent">
+        <div class="prob-bar-fill ${isBuy ? "is-buy" : "is-sell"}" style="width:${pct.toFixed(1)}%"></div>
       </div>
     `;
   }
@@ -117,38 +84,46 @@
   function renderSignals() {
     const container = document.getElementById("signal-tape");
     if (!state.signals.length) {
-      container.innerHTML = `<div class="empty-state">No signals match your current filters. Try toggling SPORTS or lowering Min Bet.</div>`;
+      container.innerHTML = `<div class="empty-state">No signals match your current filters. Try toggling Sports or lowering Min Size.</div>`;
       return;
     }
     container.innerHTML = state.signals
       .map((s) => {
         const isSelected = state.selectedId === s.id;
-        const isAccent = s.kind === "FRESH_INSIDER" || s.kind === "ODDS_SPIKE";
-        const currOdds = `${(s.price * 100).toFixed(0)}c`;
-        const subMetric =
-          s.notional_usdc > 0
-            ? fmtCompactUsd(s.notional_usdc)
-            : s.previous_price !== null && s.previous_price !== undefined
-              ? `${((s.price - s.previous_price) * 100).toFixed(0) >= 0 ? "+" : ""}${((s.price - s.previous_price) * 100).toFixed(0)}c`
-              : "SPIKE";
+        const meta = kindMeta(s.kind);
+        const isBuy = String(s.side || "").toUpperCase() === "BUY";
+        const oddsStr =
+          s.previous_price !== null && s.previous_price !== undefined
+            ? `${(s.previous_price * 100).toFixed(1)}¢ → ${(s.price * 100).toFixed(1)}¢`
+            : `${(s.price * 100).toFixed(1)}¢`;
+
+        let rightMetric = "";
+        if (s.notional_usdc > 0) {
+          rightMetric = `<span class="size-text mono">${fmtUsd(s.notional_usdc)}</span>`;
+        } else if (s.previous_price !== null && s.previous_price !== undefined) {
+          const diffC = (s.price - s.previous_price) * 100;
+          rightMetric = `<span class="size-text mono ${diffC >= 0 ? "delta-buy" : "delta-sell"}">${diffC >= 0 ? "+" : ""}${diffC.toFixed(1)}¢</span>`;
+        }
 
         return `
           <article class="signal-row ${isSelected ? "is-selected" : ""}" data-id="${s.id}" tabindex="0">
-            <div class="row-main">
+            <div class="row-top">
               <div class="row-badges">
-                <span class="kind-tag kind-${esc(s.kind)}">${kindLabel(s.kind)}</span>
-                ${renderLedMeter(s.severity, isAccent)}
-                <span class="mono-meta">${s.severity}/99</span>
-                <span class="mono-meta">• ${timeAgo(s.detected_at)}</span>
+                <span class="type-badge ${meta.cls}">${meta.label}</span>
+                <span class="meta-text mono">Score ${s.severity}</span>
+                ${s.wallet ? `<span class="meta-text mono">· ${esc(s.wallet_label)}</span>` : ""}
               </div>
-              <h3 class="row-title">${esc(s.market_title)}</h3>
-              ${renderRuler(s.price, s.previous_price, isAccent)}
+              <span class="meta-text mono">${timeAgo(s.detected_at)}</span>
             </div>
-            <div class="row-readout">
-              <span class="readout-odds ${isAccent ? "is-accent" : ""}">${currOdds}</span>
-              <span class="dir-chip">${esc(s.side)} ${esc(s.outcome)}</span>
-              <span class="readout-sub">${subMetric}</span>
+            <h3 class="row-title">${esc(s.market_title)}</h3>
+            <div class="row-exec">
+              <div class="exec-left">
+                <span class="side-pill ${isBuy ? "is-buy" : "is-sell"}">${esc(s.side)} ${esc(s.outcome)}</span>
+                <span class="odds-text mono">${oddsStr}</span>
+              </div>
+              ${rightMetric}
             </div>
+            ${renderProbBar(s.price, isBuy)}
           </article>
         `;
       })
@@ -173,55 +148,57 @@
       backdrop.hidden = false;
     }
 
+    const meta = kindMeta(sig.kind);
+    const isBuy = String(sig.side || "").toUpperCase() === "BUY";
     const oddsVal =
       sig.previous_price !== null && sig.previous_price !== undefined
-        ? `${(sig.previous_price * 100).toFixed(1)}c -> ${(sig.price * 100).toFixed(1)}c`
-        : `${(sig.price * 100).toFixed(1)}c`;
+        ? `${(sig.previous_price * 100).toFixed(1)}¢ → ${(sig.price * 100).toFixed(1)}¢`
+        : `${(sig.price * 100).toFixed(1)}¢`;
 
     const walletHtml = sig.wallet
       ? `<a href="${esc(sig.wallet_profile_url)}" target="_blank" rel="noopener">${esc(sig.wallet_label)}</a>`
       : esc(sig.wallet_label || "Orderbook Velocity");
 
     const reasonsHtml = (sig.reason_lines || [])
-      .map((r) => `<li>&gt; ${esc(r)}</li>`)
+      .map((r) => `<li>${esc(r)}</li>`)
       .join("");
 
     content.innerHTML = `
       <div class="drawer-sticky-head">
         <div class="drawer-grab" aria-hidden="true"></div>
         <div class="detail-header">
-          <div>
-            <span class="kind-tag kind-${esc(sig.kind)}">${kindLabel(sig.kind)}</span>
-            <span class="mono-meta" style="margin-left:8px;">#${sig.id} • SCORE ${sig.severity}/99</span>
+          <div class="row-badges">
+            <span class="type-badge ${meta.cls}">${meta.label}</span>
+            <span class="meta-text mono">#${sig.id} · Score ${sig.severity}/99</span>
           </div>
-          <button class="close-drawer-btn" id="close-drawer-btn">CLOSE</button>
+          <button class="close-drawer-btn" id="close-drawer-btn">Close</button>
         </div>
       </div>
-      <h3 class="row-title" style="font-size:18px;">${esc(sig.market_title)}</h3>
-      ${renderRuler(sig.price, sig.previous_price, sig.kind === "FRESH_INSIDER" || sig.kind === "ODDS_SPIKE")}
+      <h3 class="detail-title">${esc(sig.market_title)}</h3>
+      ${renderProbBar(sig.price, isBuy)}
       <div class="detail-grid">
         <div class="detail-cell">
-          <span class="micro-label">ACTION</span>
-          <span class="detail-val">${esc(sig.side)} ${esc(sig.outcome)}</span>
+          <span class="cell-label">Action</span>
+          <span class="detail-val mono">${esc(sig.side)} ${esc(sig.outcome)}</span>
         </div>
         <div class="detail-cell">
-          <span class="micro-label">ODDS</span>
-          <span class="detail-val">${oddsVal}</span>
+          <span class="cell-label">Odds</span>
+          <span class="detail-val mono">${oddsVal}</span>
         </div>
         <div class="detail-cell">
-          <span class="micro-label">SIZE</span>
-          <span class="detail-val">${sig.notional_usdc > 0 ? fmtUsd(sig.notional_usdc) : "SPIKE"}</span>
+          <span class="cell-label">Position Size</span>
+          <span class="detail-val mono">${sig.notional_usdc > 0 ? fmtUsd(sig.notional_usdc) : "Orderbook Spike"}</span>
         </div>
         <div class="detail-cell">
-          <span class="micro-label">WALLET</span>
-          <span class="detail-val">${walletHtml}</span>
+          <span class="cell-label">Wallet</span>
+          <span class="detail-val mono">${walletHtml}</span>
         </div>
       </div>
       <ul class="reason-list">${reasonsHtml}</ul>
       <div class="detail-actions">
-        <a class="btn-primary" href="${esc(sig.polymarket_url)}" target="_blank" rel="noopener">OPEN POLYMARKET</a>
-        <button class="btn-secondary" id="watch-from-detail-btn" data-slug="${esc(sig.event_slug || sig.market_slug)}">+ WATCHLIST</button>
-        <button class="btn-secondary" id="render-card-btn" data-id="${sig.id}">PNG RECEIPT CARD</button>
+        <a class="btn-primary" href="${esc(sig.polymarket_url)}" target="_blank" rel="noopener">Open on Polymarket</a>
+        <button class="btn-secondary" id="watch-from-detail-btn" data-slug="${esc(sig.event_slug || sig.market_slug)}">+ Watchlist</button>
+        <button class="btn-secondary" id="render-card-btn" data-id="${sig.id}">PNG Receipt Card</button>
       </div>
       <div id="card-preview-slot"></div>
     `;
@@ -239,7 +216,7 @@
           method: "POST",
           body: JSON.stringify({ query: btn.dataset.slug }),
         });
-        btn.textContent = "WATCHING";
+        btn.textContent = "Watching";
       } catch (err) {
         btn.textContent = err.message.slice(0, 28);
       }
@@ -263,16 +240,16 @@
     document.getElementById("kpi-top-bet").textContent = fmtUsd(data.metrics.top_bet ?? 0);
     document.getElementById("kpi-insiders").textContent = String(data.metrics.insiders ?? 0);
     document.getElementById("streams-count").textContent =
-      data.streams_count > 0 ? `LIVE • ${data.streams_count}` : "LIVE";
+      data.streams_count > 0 ? `Live · ${data.streams_count}` : "Live";
 
     const isPro =
       (state.plan === "pro" || state.plan === "server") &&
       Number(data.user.expires_at || 0) > Date.now() / 1000;
-    const label = isPro ? state.plan.toUpperCase() : "FREE";
+    const label = isPro ? state.plan.toUpperCase() : "Free";
     const pill = document.getElementById("plan-pill");
     pill.textContent = label;
     pill.classList.toggle("is-pro", isPro);
-    document.getElementById("pro-plan-status").textContent = `CURRENT: ${label}`;
+    document.getElementById("pro-plan-status").textContent = `Current: ${label}`;
 
     syncFilterControls();
   }
@@ -283,11 +260,11 @@
 
     const filterSports = document.getElementById("filter-sports-btn");
     filterSports.setAttribute("aria-pressed", String(state.includeSports));
-    filterSports.textContent = state.includeSports ? "ON" : "OFF";
+    filterSports.textContent = state.includeSports ? "On" : "Off";
 
     const filterAlerts = document.getElementById("filter-alerts-btn");
     filterAlerts.setAttribute("aria-pressed", String(state.alertsEnabled));
-    filterAlerts.textContent = state.alertsEnabled ? "ON" : "OFF";
+    filterAlerts.textContent = state.alertsEnabled ? "On" : "Off";
 
     document.querySelectorAll("#min-bet-group .seg-btn").forEach((btn) => {
       btn.classList.toggle("is-active", Number(btn.dataset.usd) === state.minUsd);
@@ -310,7 +287,7 @@
     const data = await api("/api/watchlist");
     const items = data.items || [];
     const limit = state.plan === "pro" || state.plan === "server" ? 20 : 1;
-    document.getElementById("watch-quota").textContent = `${items.length} / ${limit} SLOTS`;
+    document.getElementById("watch-quota").textContent = `${items.length} / ${limit} slots`;
     const list = document.getElementById("watch-list");
     if (!items.length) {
       list.innerHTML = `<div class="empty-state">No markets watched yet. Paste any Polymarket URL above.</div>`;
@@ -322,9 +299,9 @@
       <div class="watch-item">
         <div>
           <div class="setting-title">${esc(w.question)}</div>
-          <div class="mono-meta">${esc(w.slug)}</div>
+          <div class="meta-text mono">${esc(w.slug)}</div>
         </div>
-        <button class="btn-mini unwatch-btn" data-slug="${esc(w.slug)}">REMOVE</button>
+        <button class="btn-mini unwatch-btn" data-slug="${esc(w.slug)}">Remove</button>
       </div>`
       )
       .join("");
@@ -336,21 +313,20 @@
     document.querySelectorAll(".tab-view").forEach((el) => {
       el.classList.toggle("is-active", el.id === `tab-${tab}`);
     });
-    document.querySelectorAll(".nav-btn, .dock-btn").forEach((btn) => {
+    document.querySelectorAll(".nav-pill, .dock-btn").forEach((btn) => {
       btn.classList.toggle("is-active", btn.dataset.tab === tab);
     });
-    document.getElementById("search-row").hidden = tab !== "feed";
     if (tab === "watchlist") loadWatchlist().catch(() => {});
   }
 
-  document.querySelectorAll(".nav-btn, .dock-btn").forEach((btn) => {
+  document.querySelectorAll(".nav-pill, .dock-btn").forEach((btn) => {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
   });
 
-  document.querySelectorAll(".kind-tab").forEach((btn) => {
+  document.querySelectorAll(".kind-pill").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.kind = btn.dataset.kind;
-      document.querySelectorAll(".kind-tab").forEach((b) => b.classList.remove("is-active"));
+      document.querySelectorAll(".kind-pill").forEach((b) => b.classList.remove("is-active"));
       btn.classList.add("is-active");
       loadSignals().catch(() => {});
     });
@@ -437,7 +413,7 @@
       });
       state.invoice = inv;
       document.getElementById("invoice-box").hidden = false;
-      document.getElementById("inv-title").textContent = `INVOICE #${inv.invoice_id} (${inv.plan.toUpperCase()})`;
+      document.getElementById("inv-title").textContent = `Invoice #${inv.invoice_id} (${inv.plan.toUpperCase()})`;
       document.getElementById("inv-amount").textContent = `$${Number(inv.amount_usdc).toFixed(2)}`;
       document.getElementById("inv-memo").textContent = inv.memo;
 
@@ -462,7 +438,7 @@
       if (target) {
         await navigator.clipboard.writeText(target.textContent || "");
         const prev = btn.textContent;
-        btn.textContent = "COPIED";
+        btn.textContent = "Copied";
         setTimeout(() => (btn.textContent = prev), 1200);
       }
     });

@@ -95,7 +95,7 @@ async def test_webapp_api_endpoints() -> None:
             r_home = await client.get("/")
             assert r_home.status == 200
             html_body = await r_home.text()
-            assert "POLYSIGNAL" in html_body
+            assert "PolySignal" in html_body
 
             r_ov = await client.get("/api/overview")
             assert r_ov.status == 200
