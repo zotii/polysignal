@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>PolySignal — Polymarket Fresh-Insider &amp; Odds-Spike Radar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/landing.css" />
+</head>
+<body>
+  <header class="l-topbar">
+    <div class="l-wrap l-topbar-inner">
+      <a class="l-brand" href="/landing">
+        <span class="l-brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="12" r="3.5"></circle>
+            <path d="M12 3v4M12 12l5-5"></path>
+          </svg>
+        </span>
+        <span class="l-brand-name">PolySignal</span>
+      </a>
+
+      <nav class="l-nav" aria-label="Landing Navigation">
+        <a href="#pipeline" data-i18n="nav_pipeline">Pipeline</a>
+        <a href="#triggers" data-i18n="nav_triggers">Triggers</a>
+        <a href="#pricing" data-i18n="nav_pricing">Pricing</a>
+      </nav>
+
+      <div class="l-top-actions">
+        <div class="l-lang-group mono" id="l-lang-group" role="group" aria-label="Language">
+          <button class="l-lang-btn is-active" type="button" data-lang="en">EN</button>
+          <button class="l-lang-btn" type="button" data-lang="uk">УКР</button>
+          <button class="l-lang-btn" type="button" data-lang="ru">РУС</button>
+        </div>
+        <a class="l-btn-primary l-btn-sm" href="/app" data-i18n="nav_open_app">Open Terminal</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Asymmetric Hero -->
+    <section class="l-hero">
+      <div class="l-wrap l-hero-grid">
+        <div class="l-hero-copy">
+          <div class="l-eyebrow mono hero-stagger" data-i18n="hero_eyebrow">POLYMARKET FLOW INSTRUMENT · &lt;2S LATENCY</div>
+          <h1 class="l-h1 hero-stagger" data-i18n="hero_title">Catch fresh insider wallets before the headline breaks.</h1>
+          <p class="l-lead hero-stagger" data-i18n="hero_sub">PolySignal streams Polymarket CLOB orderbooks and Data API v2 trades 24/7, isolates new wallets and 5c+ velocity spikes, and delivers instant alerts to Telegram and Discord.</p>
+          <div class="l-cta-row hero-stagger">
+            <a class="l-btn-primary" href="/app" data-i18n="cta_terminal">Open Live Terminal</a>
+            <a class="l-btn-secondary" href="https://t.me/PolySignL_bot" target="_blank" rel="noopener" data-i18n="cta_bot">Start @PolySignL_bot</a>
+          </div>
+          <div class="l-spec-strip mono hero-stagger">
+            <span data-i18n="spec_1">120+ live CLOB streams</span>
+            <span>·</span>
+            <span data-i18n="spec_2">Zero-KYC TON &amp; Polygon</span>
+            <span>·</span>
+            <span data-i18n="spec_3">1200×675 PNG Receipts</span>
+          </div>
+        </div>
+
+        <div class="l-hero-specimen hero-stagger" aria-label="Sample Signal Specimen">
+          <div class="l-specimen-card">
+            <div class="l-spec-head">
+              <span class="l-badge-insider mono" data-i18n="spec_badge">FRESH INSIDER</span>
+              <span class="l-mono-muted mono">Score 92/99 · Specimen</span>
+            </div>
+            <h2 class="l-spec-title" data-i18n="spec_market">Example: High-conviction fresh wallet entry before resolution</h2>
+            <div class="l-meter-track"><div class="l-meter-fill"></div></div>
+            <div class="l-spec-kpis">
+              <div class="l-spec-cell">
+                <span class="l-cell-lbl mono" data-i18n="spec_lbl_action">Action</span>
+                <strong class="l-cell-val mono is-buy">BUY Yes @ 24.0¢</strong>
+              </div>
+              <div class="l-spec-cell">
+                <span class="l-cell-lbl mono" data-i18n="spec_lbl_size">Size</span>
+                <strong class="l-cell-val mono">$18,400</strong>
+              </div>
+              <div class="l-spec-cell">
+                <span class="l-cell-lbl mono" data-i18n="spec_lbl_age">Wallet Age</span>
+                <strong class="l-cell-val mono">4.2h · 1 market</strong>
+              </div>
+            </div>
+            <div class="l-spec-foot mono">
+              <span>@PolySignL_bot</span>
+              <span data-i18n="spec_sample_note">Illustrative signal layout</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pinned ScrollTrigger Pipeline ("Wow" Moment) -->
+    <section class="l-pipeline-section" id="pipeline">
+      <div class="l-wrap l-pipeline-grid">
+        <div class="l-pipeline-left">
+          <span class="l-eyebrow mono" data-i18n="pipe_eyebrow">REAL-TIME ARCHITECTURE</span>
+          <h2 class="l-h2" data-i18n="pipe_title">From raw Polymarket fill to your Telegram in under 2 seconds.</h2>
+          <div class="l-pipe-progress-track" aria-hidden="true">
+            <div class="l-pipe-progress-fill" id="pipe-progress-fill"></div>
+          </div>
+
+          <div class="l-pipe-steps">
+            <article class="l-pipe-step is-active" data-step="0">
+              <span class="l-step-num mono">01</span>
+              <div>
+                <h3 data-i18n="step1_title">1. Live CLOB &amp; Trade Capture</h3>
+                <p data-i18n="step1_desc">WebSocket monitors 60 top markets (120 outcome tokens) with 10s heartbeats while Data API v2 polls $2,500+ fills.</p>
+              </div>
+            </article>
+            <article class="l-pipe-step" data-step="1">
+              <span class="l-step-num mono">02</span>
+              <div>
+                <h3 data-i18n="step2_title">2. Anti-Noise &amp; Wallet Profiling</h3>
+                <p data-i18n="step2_desc">Filters out 99c sweeps, 1c dust, and sports noise unless toggled. Profiles wallet age, market count, win rate, and PnL.</p>
+              </div>
+            </article>
+            <article class="l-pipe-step" data-step="2">
+              <span class="l-step-num mono">03</span>
+              <div>
+                <h3 data-i18n="step3_title">3. Instant Alert &amp; PNG Receipt</h3>
+                <p data-i18n="step3_desc">Pushes via SSE to the terminal, DMs Pro subscribers &lt;2s, and renders 1200×675 Warm Graphite PNG cards for X.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="l-pipeline-stage">
+          <div class="l-stage-frame" id="pipe-stage-frame">
+            <div class="l-stage-head mono">
+              <span id="stage-tag">STAGE 01 · INGEST</span>
+              <span class="l-stage-led" aria-hidden="true"></span>
+            </div>
+            <div class="l-stage-body" id="pipe-stage-body">
+              <div class="l-stage-row mono">
+                <span class="l-muted">SOURCE</span>
+                <span>wss://ws-subscriptions-clob.polymarket.com</span>
+              </div>
+              <div class="l-stage-row mono">
+                <span class="l-muted">FILTER</span>
+                <span>0.04 &lt;= price &lt;= 0.92 · $2,500+ notional</span>
+              </div>
+              <div class="l-stage-row mono">
+                <span class="l-muted">DELIVERY</span>
+                <span class="is-accent">SSE + Telegram DM + Discord Webhook</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Signal Triggers -->
+    <section class="l-section" id="triggers">
+      <div class="l-wrap">
+        <div class="l-section-head">
+          <span class="l-eyebrow mono" data-i18n="trig_eyebrow">DETECTION ENGINE</span>
+          <h2 class="l-h2" data-i18n="trig_title">Four deterministic triggers. Zero guesswork.</h2>
+        </div>
+
+        <div class="l-trigger-grid">
+          <article class="l-trig-card strip-insider">
+            <div class="l-trig-top mono">
+              <span>01</span>
+              <span class="l-trig-tag is-insider" data-i18n="trig1_tag">FRESH INSIDER</span>
+            </div>
+            <h3 data-i18n="trig1_title">New Concentrated Wallets</h3>
+            <p data-i18n="trig1_desc">Flags wallets &lt;72 hours old with &lt;=3 markets dropping $3,000+ on a single outcome.</p>
+          </article>
+
+          <article class="l-trig-card strip-smart">
+            <div class="l-trig-top mono">
+              <span>02</span>
+              <span class="l-trig-tag is-smart" data-i18n="trig2_tag">SMART MONEY</span>
+            </div>
+            <h3 data-i18n="trig2_title">Proven Profitable Traders</h3>
+            <p data-i18n="trig2_desc">Tracks wallets with &gt;=60% win rate, 5+ closed positions, and $5,000+ realized PnL.</p>
+          </article>
+
+          <article class="l-trig-card strip-whale">
+            <div class="l-trig-top mono">
+              <span>03</span>
+              <span class="l-trig-tag is-whale" data-i18n="trig3_tag">CONVICTION WHALE</span>
+            </div>
+            <h3 data-i18n="trig3_title">High-Notional Prints</h3>
+            <p data-i18n="trig3_desc">Captures single $15,000+ fills inside active probability bands (4c–92c).</p>
+          </article>
+
+          <article class="l-trig-card strip-spike">
+            <div class="l-trig-top mono">
+              <span>04</span>
+              <span class="l-trig-tag is-spike" data-i18n="trig4_tag">ODDS SPIKE</span>
+            </div>
+            <h3 data-i18n="trig4_title">60s Velocity Repricing</h3>
+            <p data-i18n="trig4_desc">Detects 5c+ orderbook moves within 60 seconds before broader news feeds catch up.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Zero-KYC Pricing -->
+    <section class="l-section l-section-alt" id="pricing">
+      <div class="l-wrap">
+        <div class="l-section-head">
+          <span class="l-eyebrow mono" data-i18n="price_eyebrow">ZERO-KYC CRYPTO BILLING</span>
+          <h2 class="l-h2" data-i18n="price_title">Pay in 10 seconds with TON or Polygon USDC.</h2>
+        </div>
+
+        <div class="l-price-grid">
+          <article class="l-price-card">
+            <div>
+              <span class="l-tier-lbl mono" data-i18n="p1_name">STARTER PASS</span>
+              <div class="l-price mono">$4 <span data-i18n="per_7d">/ 7d</span></div>
+              <p class="l-price-desc" data-i18n="p1_desc">Instant &lt;2s DM alerts, 20 market &amp; wallet watchlists, unlocked Insider wallets.</p>
+            </div>
+            <a class="l-btn-secondary" href="/app" data-i18n="p_cta">Open in Terminal</a>
+          </article>
+
+          <article class="l-price-card is-featured">
+            <div>
+              <span class="l-tier-lbl mono is-accent" data-i18n="p2_name">PRO MONTHLY</span>
+              <div class="l-price mono">$9 <span data-i18n="per_30d">/ 30d</span></div>
+              <p class="l-price-desc" data-i18n="p2_desc">Full real-time insider + odds-spike feed, custom USD filters, 20 watchlists, PNG cards.</p>
+            </div>
+            <a class="l-btn-primary" href="/app" data-i18n="p_cta_pro">Get Pro via TON</a>
+          </article>
+
+          <article class="l-price-card">
+            <div>
+              <span class="l-tier-lbl mono" data-i18n="p3_name">DISCORD SERVER</span>
+              <div class="l-price mono">$29 <span data-i18n="per_30d">/ 30d</span></div>
+              <p class="l-price-desc" data-i18n="p3_desc">Stream branded live PolySignal embeds straight into your community Discord via /setwebhook.</p>
+            </div>
+            <a class="l-btn-secondary" href="https://t.me/PolySignL_bot" target="_blank" rel="noopener" data-i18n="p_cta_bot">Configure in Bot</a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="l-footer">
+    <div class="l-wrap l-footer-inner mono">
+      <span>PolySignal · Warm Graphite Swiss</span>
+      <div class="l-footer-links">
+        <a href="/app" data-i18n="nav_open_app">Open Terminal</a>
+        <a href="https://t.me/PolySignL_bot" target="_blank" rel="noopener">@PolySignL_bot</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="/static/landing.js"></script>
+</body>
+</html>

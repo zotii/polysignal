@@ -345,8 +345,22 @@
     },
   };
 
+  function safeStorageGet(key) {
+    try {
+      return window.localStorage ? window.localStorage.getItem(key) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function safeStorageSet(key, val) {
+    try {
+      if (window.localStorage) window.localStorage.setItem(key, val);
+    } catch (_) {}
+  }
+
   function detectInitialLang() {
-    const saved = localStorage.getItem("polysignal_lang");
+    const saved = safeStorageGet("polysignal_lang");
     if (saved && I18N[saved]) return saved;
     const tgCode = String(tg?.initDataUnsafe?.user?.language_code || "").toLowerCase();
     if (tgCode.startsWith("uk")) return "uk";
@@ -377,6 +391,8 @@
   let tonPollTimer = null;
   let toastTimer = null;
   let sseSource = null;
+  let initialTapeLoaded = false;
+  const kpiLastValues = { total: null, top_bet: null, insiders: null };
 
   function t(key, vars = {}) {
     const dict = I18N[state.lang] || I18N.en;
@@ -458,7 +474,7 @@
       updateOverviewLabels(state.overview);
     }
     syncFilterControls();
-    renderSignals();
+    renderSignals({ forceRebuild: true });
     const detailPanel = document.getElementById("detail-panel");
     const detailVisible =
       state.tab === "feed" &&
@@ -484,7 +500,7 @@
   async function setLanguage(lang, { persist = true } = {}) {
     if (!I18N[lang]) return;
     state.lang = lang;
-    localStorage.setItem("polysignal_lang", lang);
+    safeStorageSet("polysignal_lang", lang);
     haptic("selection");
     closeLangMenu();
     applyTranslations();
@@ -573,89 +589,148 @@
     return true;
   }
 
-  function renderSignals() {
+  function buildSignalRowHtml(s) {
+    const meta = kindMeta(s.kind);
+    const isBuy = String(s.side || "").toUpperCase() === "BUY";
+    const oddsStr =
+      s.previous_price !== null && s.previous_price !== undefined
+        ? `${(s.previous_price * 100).toFixed(1)}¢ → ${(s.price * 100).toFixed(1)}¢`
+        : `${(s.price * 100).toFixed(1)}¢`;
+
+    let liveChip = "";
+    if (s.current_price !== null && s.current_price !== undefined) {
+      const diffNow = s.current_price - s.price;
+      if (Math.abs(diffNow) >= 0.005) {
+        const cls = diffNow >= 0 ? "delta-buy" : "delta-sell";
+        liveChip = `<span class="live-delta-chip mono ${cls}">→ ${(s.current_price * 100).toFixed(1)}¢</span>`;
+      }
+    }
+
+    let rightMetric = "";
+    if (s.notional_usdc > 0) {
+      rightMetric = `<span class="size-text mono">${fmtUsd(s.notional_usdc)}</span>`;
+    } else if (s.previous_price !== null && s.previous_price !== undefined) {
+      const diffC = (s.price - s.previous_price) * 100;
+      rightMetric = `<span class="size-text mono ${diffC >= 0 ? "delta-buy" : "delta-sell"}">${diffC >= 0 ? "+" : ""}${diffC.toFixed(1)}¢</span>`;
+    }
+
+    const walletChip = s.wallet_locked
+      ? `<button class="wallet-lock-pill mono" type="button" data-unlock-pro="1">
+           <svg class="icon-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+           <span>${esc(t("wallet_pro_locked"))}</span>
+         </button>`
+      : s.wallet
+        ? `<span class="meta-text mono">· ${esc(s.wallet_label)}</span>`
+        : "";
+
+    const extraWalletChip =
+      !s.wallet_locked && s.wallet_win_rate !== null && s.wallet_win_rate !== undefined
+        ? `<span class="meta-text mono">· WR ${Math.round(Number(s.wallet_win_rate) * 100)}%</span>`
+        : !s.wallet_locked && s.wallet_age_hours !== null && s.wallet_age_hours !== undefined && s.wallet_age_hours <= 48
+          ? `<span class="meta-text mono">· ${Number(s.wallet_age_hours).toFixed(1)}h</span>`
+          : "";
+
+    const pct = Math.max(2, Math.min(98, s.price * 100));
+    return `
+      <div class="row-top">
+        <div class="row-badges">
+          <span class="type-badge ${meta.cls}">${esc(meta.label)}</span>
+          <span class="meta-text mono">${esc(t("score_short", { score: s.severity }))}</span>
+          ${walletChip}
+          ${extraWalletChip}
+        </div>
+        <span class="meta-text mono row-time">${esc(timeAgo(s.detected_at))}</span>
+      </div>
+      <h3 class="row-title">${esc(s.market_title)}</h3>
+      <div class="row-exec">
+        <div class="exec-left">
+          <span class="side-pill ${isBuy ? "is-buy" : "is-sell"}">${esc(s.side)} ${esc(s.outcome)}</span>
+          <span class="odds-text mono">${oddsStr}</span>
+          ${liveChip}
+        </div>
+        <div class="exec-right">
+          ${rightMetric}
+          <a class="row-trade-link" href="${esc(s.polymarket_url)}" target="_blank" rel="noopener" title="${esc(t("trade_now"))}" aria-label="${esc(t("trade_now"))}">
+            <svg class="icon-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M7 17L17 7"></path>
+              <path d="M7 7h10v10"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+      <div class="prob-bar-track" aria-label="Probability ${pct.toFixed(0)} percent">
+        <div class="prob-bar-fill ${isBuy ? "is-buy" : "is-sell"}" data-target-width="${pct.toFixed(1)}%" style="width:0%"></div>
+      </div>
+    `;
+  }
+
+  function renderSignals({ forceRebuild = false } = {}) {
     const container = document.getElementById("signal-tape");
     if (!state.signals.length) {
       container.innerHTML = `<div class="empty-state">${esc(t("empty_signals"))}</div>`;
       return;
     }
-    container.innerHTML = state.signals
-      .map((s) => {
-        const isSelected = state.selectedId === s.id;
-        const isNew = state.newIds.has(s.id);
-        const meta = kindMeta(s.kind);
-        const isBuy = String(s.side || "").toUpperCase() === "BUY";
-        const oddsStr =
-          s.previous_price !== null && s.previous_price !== undefined
-            ? `${(s.previous_price * 100).toFixed(1)}¢ → ${(s.price * 100).toFixed(1)}¢`
-            : `${(s.price * 100).toFixed(1)}¢`;
 
-        let liveChip = "";
-        if (s.current_price !== null && s.current_price !== undefined) {
-          const diffNow = s.current_price - s.price;
-          if (Math.abs(diffNow) >= 0.005) {
-            const cls = diffNow >= 0 ? "delta-buy" : "delta-sell";
-            liveChip = `<span class="live-delta-chip mono ${cls}">→ ${(s.current_price * 100).toFixed(1)}¢</span>`;
-          }
+    const existingMap = new Map();
+    if (!forceRebuild) {
+      container.querySelectorAll(".signal-row[data-id]").forEach((node) => {
+        existingMap.set(Number(node.dataset.id), node);
+      });
+    }
+
+    if (forceRebuild || existingMap.size === 0) {
+      container.innerHTML = "";
+    } else {
+      container.querySelectorAll(".empty-state, .skeleton-row").forEach((n) => n.remove());
+    }
+
+    const keepIds = new Set(state.signals.map((s) => s.id));
+    existingMap.forEach((node, id) => {
+      if (!keepIds.has(id)) node.remove();
+    });
+
+    const newlyInsertedBars = [];
+    const staggerFirstLoad = !initialTapeLoaded;
+    initialTapeLoaded = true;
+
+    state.signals.forEach((s, idx) => {
+      let row = existingMap.get(s.id);
+      const isSelected = state.selectedId === s.id;
+      const isNew = state.newIds.has(s.id);
+
+      if (!row) {
+        row = document.createElement("article");
+        row.className = `signal-row kind-strip-${s.kind}${isSelected ? " is-selected" : ""}${isNew ? " is-new" : ""}${staggerFirstLoad ? " is-stagger" : ""}`;
+        row.dataset.id = String(s.id);
+        row.tabIndex = 0;
+        if (staggerFirstLoad) {
+          row.style.animationDelay = `${Math.min(idx * 35, 280)}ms`;
         }
+        row.innerHTML = buildSignalRowHtml(s);
+        const bar = row.querySelector(".prob-bar-fill");
+        if (bar) newlyInsertedBars.push(bar);
+      } else {
+        row.classList.toggle("is-selected", isSelected);
+        row.classList.toggle("is-new", isNew);
+        const timeEl = row.querySelector(".row-time");
+        if (timeEl) timeEl.textContent = timeAgo(s.detected_at);
+      }
 
-        let rightMetric = "";
-        if (s.notional_usdc > 0) {
-          rightMetric = `<span class="size-text mono">${fmtUsd(s.notional_usdc)}</span>`;
-        } else if (s.previous_price !== null && s.previous_price !== undefined) {
-          const diffC = (s.price - s.previous_price) * 100;
-          rightMetric = `<span class="size-text mono ${diffC >= 0 ? "delta-buy" : "delta-sell"}">${diffC >= 0 ? "+" : ""}${diffC.toFixed(1)}¢</span>`;
-        }
+      const refNode = container.children[idx] || null;
+      if (row !== refNode) {
+        container.insertBefore(row, refNode);
+      }
+    });
 
-        const walletChip = s.wallet_locked
-          ? `<button class="wallet-lock-pill mono" type="button" data-unlock-pro="1">
-               <svg class="icon-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-               <span>${esc(t("wallet_pro_locked"))}</span>
-             </button>`
-          : s.wallet
-            ? `<span class="meta-text mono">· ${esc(s.wallet_label)}</span>`
-            : "";
-
-        const extraWalletChip =
-          !s.wallet_locked && s.wallet_win_rate !== null && s.wallet_win_rate !== undefined
-            ? `<span class="meta-text mono">· WR ${Math.round(Number(s.wallet_win_rate) * 100)}%</span>`
-            : !s.wallet_locked && s.wallet_age_hours !== null && s.wallet_age_hours !== undefined && s.wallet_age_hours <= 48
-              ? `<span class="meta-text mono">· ${Number(s.wallet_age_hours).toFixed(1)}h</span>`
-              : "";
-
-        return `
-          <article class="signal-row kind-strip-${esc(s.kind)} ${isSelected ? "is-selected" : ""} ${isNew ? "is-new" : ""}" data-id="${s.id}" tabindex="0">
-            <div class="row-top">
-              <div class="row-badges">
-                <span class="type-badge ${meta.cls}">${esc(meta.label)}</span>
-                <span class="meta-text mono">${esc(t("score_short", { score: s.severity }))}</span>
-                ${walletChip}
-                ${extraWalletChip}
-              </div>
-              <span class="meta-text mono">${esc(timeAgo(s.detected_at))}</span>
-            </div>
-            <h3 class="row-title">${esc(s.market_title)}</h3>
-            <div class="row-exec">
-              <div class="exec-left">
-                <span class="side-pill ${isBuy ? "is-buy" : "is-sell"}">${esc(s.side)} ${esc(s.outcome)}</span>
-                <span class="odds-text mono">${oddsStr}</span>
-                ${liveChip}
-              </div>
-              <div class="exec-right">
-                ${rightMetric}
-                <a class="row-trade-link" href="${esc(s.polymarket_url)}" target="_blank" rel="noopener" title="${esc(t("trade_now"))}" aria-label="${esc(t("trade_now"))}">
-                  <svg class="icon-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M7 17L17 7"></path>
-                    <path d="M7 7h10v10"></path>
-                  </svg>
-                </a>
-              </div>
-            </div>
-            ${renderProbBar(s.price, isBuy)}
-          </article>
-        `;
-      })
-      .join("");
+    if (newlyInsertedBars.length) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          newlyInsertedBars.forEach((bar) => {
+            bar.style.width = bar.dataset.targetWidth || "0%";
+          });
+        });
+      });
+    }
   }
 
   function openDetail(sigId, { silent = false } = {}) {
@@ -838,10 +913,35 @@
     } catch (_) {}
   }
 
+  function animateCount(el, key, targetVal, formatter) {
+    if (!el) return;
+    const prev = kpiLastValues[key];
+    kpiLastValues[key] = targetVal;
+    if (prev === targetVal) {
+      el.textContent = formatter(targetVal);
+      return;
+    }
+    const startVal = prev === null ? 0 : prev;
+    const duration = 480;
+    const startTime = performance.now();
+    function step(now) {
+      const p = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const curr = startVal + (targetVal - startVal) * eased;
+      el.textContent = formatter(curr);
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
   function updateOverviewLabels(data) {
-    document.getElementById("kpi-total").textContent = String(data.metrics.total ?? 0);
-    document.getElementById("kpi-top-bet").textContent = fmtUsd(data.metrics.top_bet ?? 0);
-    document.getElementById("kpi-insiders").textContent = String(data.metrics.insiders ?? 0);
+    animateCount(document.getElementById("kpi-total"), "total", Number(data.metrics.total ?? 0), (v) =>
+      String(Math.round(v))
+    );
+    animateCount(document.getElementById("kpi-top-bet"), "top_bet", Number(data.metrics.top_bet ?? 0), fmtUsd);
+    animateCount(document.getElementById("kpi-insiders"), "insiders", Number(data.metrics.insiders ?? 0), (v) =>
+      String(Math.round(v))
+    );
     document.getElementById("streams-count").textContent =
       data.streams_count > 0 ? `${t("live")} · ${data.streams_count}` : t("live");
 
@@ -866,7 +966,7 @@
     state.includeSports = Boolean(data.user.include_sports);
     state.alertsEnabled = Boolean(data.user.alerts_enabled);
 
-    const savedLocal = localStorage.getItem("polysignal_lang");
+    const savedLocal = safeStorageGet("polysignal_lang");
     if (!savedLocal && data.user.lang && I18N[data.user.lang] && data.user.lang !== state.lang) {
       state.lang = data.user.lang;
       applyTranslations();

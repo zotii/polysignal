@@ -128,6 +128,9 @@ def create_webapp(
     async def index(_request: web.Request) -> web.FileResponse:
         return web.FileResponse(STATIC_DIR / "index.html")
 
+    async def landing(_request: web.Request) -> web.FileResponse:
+        return web.FileResponse(STATIC_DIR / "landing.html")
+
     async def health(_request: web.Request) -> web.Response:
         return web.json_response({"ok": True})
 
@@ -468,6 +471,8 @@ def create_webapp(
         )
 
     app.router.add_get("/", index)
+    app.router.add_get("/app", index)
+    app.router.add_get("/landing", landing)
     app.router.add_get("/health", health)
     app.router.add_static("/static", STATIC_DIR)
     app.router.add_get("/api/overview", overview)
