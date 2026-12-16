@@ -18,7 +18,10 @@ from aiogram.types import (
     CallbackQuery,
     InlineKeyboardButton,
     InlineKeyboardMarkup,
+    KeyboardButton,
     Message,
+    ReplyKeyboardMarkup,
+    WebAppInfo,
 )
 
 from polysignal.billing.crypto_verify import PolygonUSDCVerifier
@@ -56,19 +59,37 @@ def _plan_badge(user: dict[str, Any]) -> str:
     return "FREE"
 
 
-def _main_menu_kb() -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup(
-        inline_keyboard=[
+def _main_menu_kb(webapp_url: str = "") -> InlineKeyboardMarkup:
+    rows: list[list[InlineKeyboardButton]] = []
+    if webapp_url.startswith("https://"):
+        rows.append(
+            [InlineKeyboardButton(text="Open PolySignal Terminal", web_app=WebAppInfo(url=webapp_url))]
+        )
+    rows.extend(
+        [
             [
-                InlineKeyboardButton(text="🔥 Latest Signals", callback_data="menu:latest"),
-                InlineKeyboardButton(text="🎯 Filters", callback_data="menu:filters"),
+                InlineKeyboardButton(text="Latest Signals", callback_data="menu:latest"),
+                InlineKeyboardButton(text="Filters", callback_data="menu:filters"),
             ],
             [
-                InlineKeyboardButton(text="👀 Watchlist", callback_data="menu:watchlist"),
-                InlineKeyboardButton(text="⚡ Upgrade Pro", callback_data="menu:upgrade"),
+                InlineKeyboardButton(text="Watchlist", callback_data="menu:watchlist"),
+                InlineKeyboardButton(text="Upgrade Pro", callback_data="menu:upgrade"),
             ],
         ]
     )
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+def _persistent_reply_kb(webapp_url: str = "") -> ReplyKeyboardMarkup:
+    rows = [
+        [KeyboardButton(text="Live Signals"), KeyboardButton(text="Filters")],
+        [KeyboardButton(text="Watchlist"), KeyboardButton(text="Upgrade Pro")],
+    ]
+    if webapp_url.startswith("https://"):
+        rows.insert(
+            0, [KeyboardButton(text="Open PolySignal App", web_app=WebAppInfo(url=webapp_url))]
+        )
+    return ReplyKeyboardMarkup(keyboard=rows, resize_keyboard=True, is_persistent=True)
 
 
 def _filters_kb(user: dict[str, Any]) -> InlineKeyboardMarkup:
@@ -152,9 +173,18 @@ def build_router(
             "/watch &lt;url_or_slug&gt; — Track a specific market\n"
             "/upgrade — Instant alerts via Polygon USDC (no KYC)"
         )
-        await message.answer(text, parse_mode=ParseMode.HTML, reply_markup=_main_menu_kb())
+        await message.answer(
+            text,
+            parse_mode=ParseMode.HTML,
+            reply_markup=_persistent_reply_kb(settings.webapp_url),
+        )
+        await message.answer(
+            "Quick Actions:",
+            reply_markup=_main_menu_kb(settings.webapp_url),
+        )
 
     @router.message(Command("latest"))
+    @router.message(F.text == "Live Signals")
     async def cmd_latest(message: Message) -> None:
         if not message.from_user:
             return
@@ -167,6 +197,7 @@ def build_router(
         await query.answer()
 
     @router.message(Command("filters"))
+    @router.message(F.text == "Filters")
     async def cmd_filters(message: Message) -> None:
         if not message.from_user:
             return
@@ -252,6 +283,7 @@ def build_router(
         await message.answer("Removed from watchlist." if removed else "Slug not found in your watchlist.")
 
     @router.message(Command("watchlist"))
+    @router.message(F.text == "Watchlist")
     async def cmd_watchlist(message: Message) -> None:
         if not message.from_user:
             return
@@ -313,6 +345,7 @@ def build_router(
         await query.answer()
 
     @router.message(Command("upgrade"))
+    @router.message(F.text == "Upgrade Pro")
     async def cmd_upgrade(message: Message) -> None:
         if not message.from_user:
             return
@@ -372,11 +405,13 @@ def build_router(
         kb_rows: list[list[InlineKeyboardButton]] = []
 
         if has_ton:
+            ton_link = f"ton://transfer/{settings.ton_wallet_address}?text={memo}"
             sections.append(
                 "💎 <b>Option A — Telegram Wallet / TON Space (USDT or TON):</b>\n"
                 f"• Send <b>${amount:.2f} USDT (TON)</b> or <b>${amount:.2f} in TON</b> to:\n"
                 f"<code>{html.escape(settings.ton_wallet_address)}</code>\n"
                 f"• <b>REQUIRED Comment / Memo:</b> <code>{memo}</code>\n"
+                f"• Quick Wallet Link: <code>{html.escape(ton_link)}</code>\n"
                 "• Then tap <b>Check TON Payment</b> below."
             )
             kb_rows.append(

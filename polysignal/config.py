@@ -64,6 +64,13 @@ class Settings(BaseSettings):
     spike_min_delta: float = 0.05
     spike_cooldown_seconds: int = 600
 
+    # Telegram Mini App (WebApp)
+    webapp_enabled: bool = True
+    webapp_host: str = "127.0.0.1"
+    webapp_port: int = 8080
+    webapp_url: str = ""
+    webapp_dev_fallback: bool = True
+
     # Storage & Logging
     db_path: str = "data/polysignal.db"
     log_level: str = "INFO"

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>PolySignal — Hardware Signal Terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Recessed Dark OLED Instrument Header -->
+    <header class="oled-header">
+      <div class="topbar-row">
+        <div class="brand-cluster">
+          <span class="brand-mark">POLYSIGNAL</span>
+          <span class="stream-badge" id="stream-badge">
+            <span class="live-led" aria-hidden="true"></span>
+            <span id="streams-count">LIVE</span>
+          </span>
+        </div>
+        <div class="topbar-right">
+          <nav class="desktop-nav" aria-label="Primary Navigation">
+            <button class="nav-btn is-active" data-tab="feed">Feed</button>
+            <button class="nav-btn" data-tab="watchlist">Watchlist</button>
+            <button class="nav-btn" data-tab="filters">Filters</button>
+            <button class="nav-btn" data-tab="pro">Pro</button>
+          </nav>
+          <span class="plan-pill" id="plan-pill">FREE</span>
+        </div>
+      </div>
+
+      <!-- 3-Column OLED Telemetry Strip -->
+      <section class="pulse-strip" aria-label="24-hour Signal Metrics">
+        <div class="pulse-cell">
+          <span class="oled-label">SIGNALS 24H</span>
+          <strong class="pulse-val" id="kpi-total">—</strong>
+        </div>
+        <div class="pulse-cell">
+          <span class="oled-label">TOP BET</span>
+          <strong class="pulse-val" id="kpi-top-bet">—</strong>
+        </div>
+        <div class="pulse-cell">
+          <span class="oled-label">INSIDERS</span>
+          <strong class="pulse-val accent-text" id="kpi-insiders">—</strong>
+        </div>
+      </section>
+
+      <div class="search-row" id="search-row">
+        <svg class="icon-16 search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M20 20l-3.5-3.5"></path>
+        </svg>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="Search market, slug, or wallet..."
+          aria-label="Search signals"
+        />
+        <button class="clear-search-btn" id="clear-search-btn" hidden aria-label="Clear search">
+          <svg class="icon-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- TAB: FEED -->
+      <section class="tab-view is-active" id="tab-feed" aria-label="Live Signal Feed">
+        <div class="feed-layout">
+          <div class="feed-column">
+            <!-- Tactile Hardware Filter Tray -->
+            <div class="filter-bar">
+              <div class="kind-tabs" role="tablist" aria-label="Signal Kind">
+                <button class="kind-tab is-active" data-kind="ALL">ALL</button>
+                <button class="kind-tab" data-kind="FRESH_INSIDER">INSIDERS</button>
+                <button class="kind-tab" data-kind="SMART_WALLET">SMART</button>
+                <button class="kind-tab" data-kind="CONVICTION_WHALE">WHALES</button>
+                <button class="kind-tab" data-kind="ODDS_SPIKE">SPIKES</button>
+              </div>
+              <button class="mech-toggle" id="sports-toggle" aria-pressed="false">
+                <span class="mech-box"></span>
+                <span>SPORTS</span>
+              </button>
+            </div>
+
+            <!-- Signal Tape -->
+            <div class="signal-tape" id="signal-tape">
+              <div class="empty-state">Loading live Polymarket tape...</div>
+            </div>
+          </div>
+
+          <!-- Desktop Detail Inspector / Mobile Bottom Sheet -->
+          <aside class="detail-panel" id="detail-panel" aria-label="Signal Inspector">
+            <div class="detail-empty" id="detail-empty">
+              <p class="micro-label">SIGNAL INSPECTOR</p>
+              <p class="muted-copy">Select any row on the tape to inspect wallet conviction, probability ruler, and generate a shareable PNG receipt card.</p>
+            </div>
+            <div class="detail-content" id="detail-content" hidden></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- TAB: WATCHLIST -->
+      <section class="tab-view" id="tab-watchlist" aria-label="Market Watchlist">
+        <div class="sheet-block">
+          <div class="sheet-header">
+            <div>
+              <p class="micro-label">CUSTOM MONITORING</p>
+              <h2 class="sheet-title">Market Watchlist</h2>
+            </div>
+            <span class="mono-meta" id="watch-quota">0 / 1 SLOTS</span>
+          </div>
+          <form class="watch-form" id="watch-form">
+            <input
+              type="text"
+              id="watch-input"
+              class="swiss-input"
+              placeholder="Paste Polymarket event URL or slug..."
+              required
+            />
+            <button type="submit" class="btn-primary">ADD WATCH</button>
+          </form>
+          <p class="form-status" id="watch-status" hidden></p>
+          <div class="watch-list" id="watch-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB: FILTERS -->
+      <section class="tab-view" id="tab-filters" aria-label="Alert Filters">
+        <div class="sheet-block">
+          <div class="sheet-header">
+            <div>
+              <p class="micro-label">SIGNAL THRESHOLDS</p>
+              <h2 class="sheet-title">Alert Filters</h2>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Minimum Position Size</div>
+              <div class="setting-desc">Hide whale/smart trades smaller than this notional USD threshold.</div>
+            </div>
+            <div class="min-bet-group" id="min-bet-group">
+              <button class="seg-btn" data-usd="2000">$2K</button>
+              <button class="seg-btn" data-usd="5000">$5K</button>
+              <button class="seg-btn" data-usd="10000">$10K</button>
+              <button class="seg-btn" data-usd="25000">$25K</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Include Sports &amp; Esports</div>
+              <div class="setting-desc">Show NBA, CS2, UFC, and soccer betting fills alongside politics/macro/crypto.</div>
+            </div>
+            <button class="switch-btn" id="filter-sports-btn" aria-pressed="false">OFF</button>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Instant DM Alerts</div>
+              <div class="setting-desc">Deliver real-time (&lt;2s) Telegram alerts directly to your bot chat (Pro/Server).</div>
+            </div>
+            <button class="switch-btn" id="filter-alerts-btn" aria-pressed="true">ON</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: PRO / CHECKOUT -->
+      <section class="tab-view" id="tab-pro" aria-label="Pro Upgrade & Billing">
+        <div class="sheet-block">
+          <div class="sheet-header">
+            <div>
+              <p class="micro-label">ZERO-KYC CRYPTO CHECKOUT</p>
+              <h2 class="sheet-title">Instant &lt;2s Alerts</h2>
+            </div>
+            <span class="mono-meta" id="pro-plan-status">CURRENT: FREE</span>
+          </div>
+
+          <div class="tier-grid">
+            <article class="tier-card">
+              <div class="tier-top">
+                <span class="micro-label">STARTER</span>
+                <div class="tier-price">$4 <span>/ 7d</span></div>
+              </div>
+              <p class="tier-desc">Instant DM alerts, 20 watchlists, and unlimited PNG receipt cards for 7 days.</p>
+              <button class="btn-secondary buy-tier-btn" data-tier="pro_weekly">SELECT 7-DAY PASS</button>
+            </article>
+
+            <article class="tier-card tier-featured">
+              <div class="tier-top">
+                <span class="micro-label accent-text">MOST POPULAR</span>
+                <div class="tier-price">$9 <span>/ 30d</span></div>
+              </div>
+              <p class="tier-desc">Full real-time insider + odds-spike feed, 20 watchlists, and custom USD filters.</p>
+              <button class="btn-primary buy-tier-btn" data-tier="pro_monthly">SELECT PRO MONTHLY</button>
+            </article>
+
+            <article class="tier-card">
+              <div class="tier-top">
+                <span class="micro-label">B2B DISCORD</span>
+                <div class="tier-price">$29 <span>/ 30d</span></div>
+              </div>
+              <p class="tier-desc">Stream live PolySignal embeds straight into your crypto or betting Discord server.</p>
+              <button class="btn-secondary buy-tier-btn" data-tier="server_monthly">SELECT SERVER LICENSE</button>
+            </article>
+          </div>
+
+          <div class="invoice-box" id="invoice-box" hidden>
+            <div class="invoice-head">
+              <span class="micro-label accent-text" id="inv-title">INVOICE</span>
+              <span class="mono-meta" id="inv-amount">$9.00</span>
+            </div>
+
+            <div class="pay-rail" id="rail-ton" hidden>
+              <div class="rail-title">Telegram Wallet / TON Space (USDT or TON)</div>
+              <div class="copy-row">
+                <code class="mono-code" id="inv-ton-addr"></code>
+                <button class="btn-mini copy-btn" data-copy="inv-ton-addr">COPY</button>
+              </div>
+              <div class="copy-row">
+                <span class="micro-label">REQUIRED COMMENT:</span>
+                <span class="copy-inline-group">
+                  <code class="mono-code accent-text" id="inv-memo"></code>
+                  <button class="btn-mini copy-btn" data-copy="inv-memo">COPY</button>
+                </span>
+              </div>
+              <div class="rail-actions">
+                <a class="btn-primary" id="open-ton-wallet-btn" href="#" target="_blank" rel="noopener">OPEN IN TON WALLET</a>
+                <button class="btn-secondary" id="verify-ton-btn">VERIFY TON PAYMENT</button>
+              </div>
+            </div>
+
+            <div class="pay-rail" id="rail-poly" hidden>
+              <div class="rail-title">Polygon (USDC / USDC.e)</div>
+              <div class="copy-row">
+                <code class="mono-code" id="inv-poly-addr"></code>
+                <button class="btn-mini copy-btn" data-copy="inv-poly-addr">COPY</button>
+              </div>
+              <div class="poly-verify-row">
+                <input type="text" id="poly-tx-input" class="swiss-input" placeholder="0x Polygon tx hash..." />
+                <button class="btn-secondary" id="verify-poly-btn">VERIFY TX</button>
+              </div>
+            </div>
+
+            <div class="pay-rail" id="rail-unconfigured" hidden>
+              <p class="muted-copy">Merchant wallet address is not configured in <code>.env</code> yet.</p>
+            </div>
+
+            <p class="form-status" id="inv-status" hidden></p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation Dock (SVG Icons Only, Zero Emojis) -->
+    <nav class="bottom-dock" aria-label="Mobile Navigation">
+      <button class="dock-btn is-active" data-tab="feed">
+        <svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <path d="M3 12h4l3-7 4 14 3-7h4"></path>
+        </svg>
+        <span>Feed</span>
+      </button>
+      <button class="dock-btn" data-tab="watchlist">
+        <svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+        </svg>
+        <span>Watchlist</span>
+      </button>
+      <button class="dock-btn" data-tab="filters">
+        <svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <line x1="4" y1="21" x2="4" y2="14"></line>
+          <line x1="4" y1="10" x2="4" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12" y2="3"></line>
+          <line x1="20" y1="21" x2="20" y2="16"></line>
+          <line x1="20" y1="12" x2="20" y2="3"></line>
+          <line x1="1" y1="14" x2="7" y2="14"></line>
+          <line x1="9" y1="8" x2="15" y2="8"></line>
+          <line x1="17" y1="16" x2="23" y2="16"></line>
+        </svg>
+        <span>Filters</span>
+      </button>
+      <button class="dock-btn" data-tab="pro">
+        <svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+        <span>Pro</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Mobile Detail Backdrop -->
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

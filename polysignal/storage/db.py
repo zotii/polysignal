@@ -320,6 +320,68 @@ class Database:
             rows = await cur.fetchall()
             return [self._row_to_signal(r) for r in rows]
 
+    async def query_signals(
+        self,
+        *,
+        kind: str = "ALL",
+        include_sports: bool = False,
+        search: str = "",
+        min_usd: float = 0.0,
+        limit: int = 30,
+    ) -> list[tuple[int, Signal]]:
+        clauses: list[str] = []
+        params: list[Any] = []
+        if kind and kind != "ALL":
+            clauses.append("kind = ?")
+            params.append(kind)
+        if not include_sports:
+            clauses.append("is_sports = 0")
+        if min_usd > 0:
+            clauses.append("(notional_usdc >= ? OR kind = 'ODDS_SPIKE')")
+            params.append(min_usd)
+        if search.strip():
+            like = f"%{search.strip()}%"
+            clauses.append("(market_title LIKE ? OR market_slug LIKE ? OR wallet_label LIKE ?)")
+            params.extend([like, like, like])
+
+        sql = "SELECT * FROM signals"
+        if clauses:
+            sql += " WHERE " + " AND ".join(clauses)
+        sql += " ORDER BY detected_at DESC LIMIT ?"
+        params.append(limit)
+        async with self.conn.execute(sql, params) as cur:
+            rows = await cur.fetchall()
+            return [self._row_to_signal(r) for r in rows]
+
+    async def get_overview_metrics(self, now_ts: float | None = None) -> dict[str, Any]:
+        now = now_ts if now_ts is not None else time.time()
+        cutoff = now - 86400.0
+        async with self.conn.execute(
+            """
+            SELECT
+                COUNT(*) AS total,
+                COALESCE(SUM(CASE WHEN kind = 'FRESH_INSIDER' THEN 1 ELSE 0 END), 0) AS insiders,
+                COALESCE(SUM(CASE WHEN kind = 'SMART_WALLET' THEN 1 ELSE 0 END), 0) AS smart,
+                COALESCE(SUM(CASE WHEN kind = 'CONVICTION_WHALE' THEN 1 ELSE 0 END), 0) AS whales,
+                COALESCE(SUM(CASE WHEN kind = 'ODDS_SPIKE' THEN 1 ELSE 0 END), 0) AS spikes,
+                COALESCE(MAX(notional_usdc), 0) AS top_bet
+            FROM signals
+            WHERE detected_at >= ?
+            """,
+            (cutoff,),
+        ) as cur:
+            row = await cur.fetchone()
+            if not row:
+                return {"total": 0, "insiders": 0, "smart": 0, "whales": 0, "spikes": 0, "top_bet": 0.0}
+            return {
+                "total": int(row["total"]),
+                "insiders": int(row["insiders"]),
+                "smart": int(row["smart"]),
+                "whales": int(row["whales"]),
+                "spikes": int(row["spikes"]),
+                "top_bet": float(row["top_bet"]),
+            }
+
     async def get_pending_free_channel_signals(
         self, now_ts: float, delay_seconds: int
     ) -> list[tuple[int, Signal]]:

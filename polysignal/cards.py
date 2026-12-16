@@ -1,4 +1,4 @@
-"""Viral 1200x675 dark-terminal PNG receipt cards for X, TikTok, and Telegram."""
+"""Viral 1200x675 Hardware-Grade Swiss Signal PNG receipt cards for X, TikTok, and Telegram."""
 
 from __future__ import annotations
 
@@ -11,11 +11,21 @@ from PIL import Image, ImageDraw, ImageFont
 
 from polysignal.engine.models import Signal, SignalKind
 
-_ACCENT_MAP: dict[SignalKind, tuple[str, str]] = {
-    SignalKind.FRESH_INSIDER: ("#F59E0B", "FRESH INSIDER WALLET"),
-    SignalKind.SMART_WALLET: ("#10B981", "PROVEN SMART WALLET"),
-    SignalKind.CONVICTION_WHALE: ("#A78BFA", "CONVICTION WHALE"),
-    SignalKind.ODDS_SPIKE: ("#38BDF8", "ODDS VELOCITY SPIKE"),
+_ACCENT = "#D93814"
+_BG = "#E6E3DC"
+_OLED = "#141517"
+_OLED_INK = "#F5F4F0"
+_OLED_MUTED = "#9CA3AF"
+_SURFACE = "#FFFFFF"
+_INK = "#141414"
+_MUTED = "#404040"
+_RULE_SOFT = "#CFCAC0"
+
+_BADGE_LABELS: dict[SignalKind, str] = {
+    SignalKind.FRESH_INSIDER: "FRESH INSIDER WALLET",
+    SignalKind.SMART_WALLET: "PROVEN SMART WALLET",
+    SignalKind.CONVICTION_WHALE: "WHALE CONVICTION",
+    SignalKind.ODDS_SPIKE: "ODDS VELOCITY SPIKE",
 }
 
 _FONT_CANDIDATES_BOLD = [
@@ -45,82 +55,97 @@ def _load_font(size: int, *, bold: bool = False) -> ImageFont.FreeTypeFont | Ima
 
 
 def render_signal_card(signal: Signal, signal_id: int | None = None) -> bytes:
-    """Render a crisp 1200x675 PNG signal card and return raw PNG bytes."""
+    """Render a crisp 1200x675 Hardware-Grade Swiss Signal PNG receipt card."""
     width, height = 1200, 675
-    img = Image.new("RGB", (width, height), "#0B0F17")
+    img = Image.new("RGB", (width, height), _BG)
     draw = ImageDraw.Draw(img)
 
-    accent_hex, badge_label = _ACCENT_MAP.get(signal.kind, ("#38BDF8", signal.kind.value))
+    # Outer Swiss instrument sheet with hard 2px border
+    draw.rectangle([32, 32, width - 32, height - 32], fill=_SURFACE, outline=_INK, width=2)
+    # Top recessed dark OLED telemetry band
+    draw.rectangle([32, 32, width - 32, 118], fill=_OLED, outline=_INK, width=2)
+    draw.rectangle([32, 32, width - 32, 38], fill=_ACCENT)
 
-    # Main outer panel
-    draw.rounded_rectangle([36, 36, width - 36, height - 36], radius=24, fill="#131A26", outline="#243044", width=2)
-    # Top accent bar
-    draw.rounded_rectangle([36, 36, width - 36, 48], radius=6, fill=accent_hex)
+    font_brand = _load_font(20, bold=True)
+    font_badge = _load_font(20, bold=True)
+    font_score = _load_font(22, bold=True)
+    font_title = _load_font(38, bold=True)
+    font_stat_lbl = _load_font(17, bold=True)
+    font_stat_val = _load_font(32, bold=True)
+    font_reason = _load_font(22, bold=False)
+    font_footer = _load_font(19, bold=False)
 
-    font_badge = _load_font(24, bold=True)
-    font_score = _load_font(26, bold=True)
-    font_title = _load_font(40, bold=True)
-    font_stat_lbl = _load_font(20, bold=False)
-    font_stat_val = _load_font(34, bold=True)
-    font_reason = _load_font(24, bold=False)
-    font_footer = _load_font(20, bold=False)
+    is_accent = signal.kind in (SignalKind.FRESH_INSIDER, SignalKind.ODDS_SPIKE)
+    badge_label = _BADGE_LABELS.get(signal.kind, signal.kind.value)
+    badge_fill = _ACCENT if is_accent else "#2A2D32"
+    draw.rectangle([64, 54, 410, 100], fill=badge_fill)
+    draw.text((82, 65), badge_label, font=font_badge, fill=_OLED_INK)
 
-    # Badge pill
-    draw.rounded_rectangle([72, 76, 430, 124], radius=12, fill="#1D2738", outline=accent_hex, width=2)
-    draw.text((92, 87), badge_label, font=font_badge, fill=accent_hex)
-
-    # Score pill
+    draw.text((435, 65), "POLYSIGNAL TERMINAL", font=font_brand, fill=_OLED_MUTED)
     score_text = f"SCORE {signal.severity}/99"
-    draw.rounded_rectangle([width - 270, 76, width - 72, 124], radius=12, fill="#1D2738", outline="#334155", width=2)
-    draw.text((width - 245, 86), score_text, font=font_score, fill="#F8FAFC")
+    draw.rectangle([width - 260, 54, width - 64, 100], fill="#1D2024", outline="#2A2D32", width=1)
+    draw.text((width - 236, 65), score_text, font=font_score, fill=_OLED_INK)
 
-    # Market question (wrapped cleanly)
-    wrapped = textwrap.wrap(signal.market_title, width=46)[:3]
-    y_cursor = 152
+    # Market question
+    wrapped = textwrap.wrap(signal.market_title, width=48)[:3]
+    y_cursor = 148
     for line in wrapped:
-        draw.text((72, y_cursor), line, font=font_title, fill="#F8FAFC")
-        y_cursor += 50
+        draw.text((68, y_cursor), line, font=font_title, fill=_INK)
+        y_cursor += 48
 
-    # 3 KPI stat boxes
-    box_y1 = 325
-    box_y2 = 445
-    boxes = [
-        (72, 415, "DIRECTION & OUTCOME", f"{signal.side} {signal.outcome}"[:20], accent_hex),
-        (
-            435,
-            775,
-            "IMPLIED ODDS" if signal.previous_price is None else "ODDS MOVE",
-            f"{signal.price * 100:.1f}c"
-            if signal.previous_price is None
-            else f"{signal.previous_price * 100:.1f}c -> {signal.price * 100:.1f}c",
-            "#F8FAFC",
-        ),
-        (
-            795,
-            1128,
-            "POSITION SIZE" if signal.notional_usdc > 0 else "TRIGGER",
-            f"${signal.notional_usdc:,.0f}" if signal.notional_usdc > 0 else "ORDERBOOK SPIKE",
-            "#10B981" if signal.notional_usdc > 0 else "#38BDF8",
-        ),
-    ]
-    for x1, x2, lbl, val, val_color in boxes:
-        draw.rounded_rectangle([x1, box_y1, x2, box_y2], radius=16, fill="#0E1420", outline="#243044", width=2)
-        draw.text((x1 + 20, box_y1 + 18), lbl, font=font_stat_lbl, fill="#94A3B8")
-        draw.text((x1 + 20, box_y1 + 54), val, font=font_stat_val, fill=val_color)
+    # Calibrated Probability Ruler (0c -> 100c)
+    ruler_y = 304
+    rx1, rx2 = 120, width - 130
+    draw.text((68, ruler_y - 7), "0c", font=font_stat_lbl, fill=_MUTED)
+    draw.text((rx2 + 16, ruler_y - 7), "100c", font=font_stat_lbl, fill=_MUTED)
+    draw.rectangle([rx1, ruler_y, rx2, ruler_y + 10], fill=_BG, outline=_RULE_SOFT, width=1)
+    mid_x = (rx1 + rx2) // 2
+    draw.line([mid_x, ruler_y - 4, mid_x, ruler_y + 14], fill=_MUTED, width=2)
+    p = max(0.01, min(0.99, signal.price))
+    px = int(rx1 + p * (rx2 - rx1))
+    if signal.previous_price is not None:
+        p0 = max(0.01, min(0.99, signal.previous_price))
+        px0 = int(rx1 + p0 * (rx2 - rx1))
+        draw.rectangle([min(px0, px), ruler_y + 2, max(px0, px), ruler_y + 8], fill=_ACCENT)
+    draw.rectangle([px - 4, ruler_y - 6, px + 4, ruler_y + 16], fill=_ACCENT if is_accent else _INK)
 
-    # Reason / Evidence lines
-    ry = 472
+    # 3-Column KPI Grid
+    box_y1, box_y2 = 342, 456
+    draw.rectangle([68, box_y1, width - 68, box_y2], fill="#F2EFE9", outline=_INK, width=2)
+    c1 = 415
+    c2 = 815
+    draw.line([c1, box_y1, c1, box_y2], fill=_INK, width=2)
+    draw.line([c2, box_y1, c2, box_y2], fill=_INK, width=2)
+
+    odds_val = (
+        f"{signal.price * 100:.1f}c"
+        if signal.previous_price is None
+        else f"{signal.previous_price * 100:.1f}c -> {signal.price * 100:.1f}c"
+    )
+    size_val = f"${signal.notional_usdc:,.0f}" if signal.notional_usdc > 0 else "SPIKE"
+
+    draw.text((88, box_y1 + 16), "DIRECTION & OUTCOME", font=font_stat_lbl, fill=_MUTED)
+    draw.text((88, box_y1 + 52), f"{signal.side} {signal.outcome}"[:18], font=font_stat_val, fill=_INK)
+
+    draw.text((c1 + 22, box_y1 + 16), "IMPLIED ODDS", font=font_stat_lbl, fill=_MUTED)
+    draw.text((c1 + 22, box_y1 + 52), odds_val, font=font_stat_val, fill=_ACCENT if is_accent else _INK)
+
+    draw.text((c2 + 22, box_y1 + 16), "POSITION SIZE", font=font_stat_lbl, fill=_MUTED)
+    draw.text((c2 + 22, box_y1 + 52), size_val, font=font_stat_val, fill=_INK)
+
+    # Evidence lines
+    ry = 480
     for reason in signal.reason_lines[:3]:
-        draw.text((76, ry), f"> {reason[:88]}", font=font_reason, fill="#CBD5E1")
+        draw.text((70, ry), f"> {reason[:88]}", font=font_reason, fill=_INK)
         ry += 34
 
     # Footer
     ts_str = datetime.fromtimestamp(signal.detected_at, tz=timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     id_part = f"#{signal_id}  |  " if signal_id is not None else ""
-    draw.line([72, 594, width - 72, 594], fill="#243044", width=2)
-    draw.text((72, 608), f"PolySignal  •  {id_part}{ts_str}", font=font_footer, fill="#64748B")
-    wallet_foot = signal.wallet_label if signal.wallet else "Live Polymarket Edge"
-    draw.text((width - 420, 608), wallet_foot[:36], font=font_footer, fill="#94A3B8")
+    draw.line([68, 594, width - 68, 594], fill=_INK, width=1)
+    draw.text((68, 608), f"POLYSIGNAL  •  {id_part}{ts_str}", font=font_footer, fill=_MUTED)
+    wallet_foot = signal.wallet_label if signal.wallet else "LIVE POLYMARKET EDGE"
+    draw.text((width - 410, 608), wallet_foot[:36], font=font_footer, fill=_INK)
 
     buf = io.BytesIO()
     img.save(buf, format="PNG", optimize=True)

@@ -52,6 +52,8 @@ class OddsSpikeDetector:
             return None
 
         oldest_ts, oldest_price = buf[0]
+        if price < 0.02 or price > 0.98 or oldest_price < 0.02 or oldest_price > 0.98:
+            return None
         if not (
             self.min_price <= price <= self.max_price
             or self.min_price <= oldest_price <= self.max_price

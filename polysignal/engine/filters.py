@@ -51,6 +51,10 @@ _SPORTS_TITLE_TOKENS = (
     "spread:",
     "(bo3)",
     "(bo5)",
+    " fc win ",
+    " united win ",
+    " city win ",
+    " saudi club win ",
 )
 
 

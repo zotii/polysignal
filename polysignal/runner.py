@@ -8,6 +8,8 @@ import time
 
 from aiogram import Bot, Dispatcher
 from aiogram.enums import ParseMode
+from aiogram.types import MenuButtonWebApp, WebAppInfo
+from aiohttp import web
 
 from polysignal.billing.crypto_verify import PolygonUSDCVerifier
 from polysignal.billing.ton_verify import TonPaymentVerifier
@@ -21,6 +23,7 @@ from polysignal.engine.spike_detector import OddsSpikeDetector
 from polysignal.polymarket.client import PolymarketClient
 from polysignal.polymarket.ws_stream import ClobWebSocketStream
 from polysignal.storage.db import Database
+from polysignal.webapp.server import create_webapp
 
 logger = logging.getLogger(__name__)
 
@@ -242,6 +245,38 @@ class PolySignalRunner:
             build_router(self.db, self.pm, self.verifier, self.ton_verifier, self.settings)
         )
 
+        if self.settings.webapp_url.startswith("https://"):
+            try:
+                await self.bot.set_chat_menu_button(
+                    menu_button=MenuButtonWebApp(
+                        text="Open",
+                        web_app=WebAppInfo(url=self.settings.webapp_url),
+                    )
+                )
+                logger.info("Configured BotFather/Menu WebApp button -> %s", self.settings.webapp_url)
+            except Exception as exc:
+                logger.warning("Failed to set MenuButtonWebApp: %s", exc)
+
+        web_runner: web.AppRunner | None = None
+        if self.settings.webapp_enabled:
+            webapp = create_webapp(
+                db=self.db,
+                pm_client=self.pm,
+                verifier=self.verifier,
+                ton_verifier=self.ton_verifier,
+                settings=self.settings,
+                get_streams_count=lambda: len(self._token_market_map),
+            )
+            web_runner = web.AppRunner(webapp)
+            await web_runner.setup()
+            site = web.TCPSite(web_runner, self.settings.webapp_host, self.settings.webapp_port)
+            await site.start()
+            logger.info(
+                "Mini App server listening at http://%s:%d",
+                self.settings.webapp_host,
+                self.settings.webapp_port,
+            )
+
         tasks = [
             asyncio.create_task(self._market_refresh_loop(), name="market_refresh"),
             asyncio.create_task(self._trade_polling_loop(), name="trade_polling"),
@@ -258,6 +293,8 @@ class PolySignalRunner:
             for t in tasks:
                 t.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)
+            if web_runner is not None:
+                await web_runner.cleanup()
             await self.bot.session.close()
             await self.pm.close()
             await self.discord.close()
