@@ -800,7 +800,7 @@ body.drawer-open {
 
 .live-delta-chip {
   display: none;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   padding: 2px 6px;
   border-radius: 3px;
@@ -819,7 +819,7 @@ body.drawer-open {
 .pro-tag {
   display: inline-block;
   margin-left: 6px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   padding: 2px 6px;
   border-radius: 3px;
@@ -1379,6 +1379,10 @@ body.drawer-open {
   text-align: center;
   font-size: 13px;
   color: var(--muted);
+}
+
+.empty-retry-wrap {
+  margin-top: 14px;
 }
 
 /* Mobile Bottom Dock — Solid Matte Hardware Bar */

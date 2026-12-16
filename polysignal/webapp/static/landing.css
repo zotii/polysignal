@@ -265,10 +265,15 @@ html, body {
 }
 
 .l-meter-fill {
-  width: 24%;
+  width: 0%;
   height: 100%;
   background: var(--buy);
   border-radius: 1px;
+  transition: width 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.l-meter-fill.is-live {
+  width: 24%;
 }
 
 .l-spec-kpis {
@@ -358,7 +363,13 @@ html, body {
   border: 1px solid var(--border);
   border-radius: 6px;
   opacity: 0.6;
+  cursor: pointer;
   transition: opacity 220ms ease, border-color 220ms ease, background-color 220ms ease;
+}
+
+.l-pipe-step:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .l-pipe-step.is-active {
@@ -426,6 +437,62 @@ html, body {
   border-radius: 4px;
   font-size: 12px;
   flex-wrap: wrap;
+}
+
+@keyframes stageFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.l-stage-visual {
+  animation: stageFadeIn 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.l-tg-bubble {
+  background: var(--elevated);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.l-tg-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.l-tg-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.l-tg-btn {
+  text-align: center;
+  padding: 8px;
+  border-radius: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.l-stage-png {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 4px;
+  border: 1px solid var(--border-strong);
 }
 
 /* Triggers & Pricing */

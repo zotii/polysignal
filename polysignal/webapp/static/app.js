@@ -122,6 +122,8 @@
       ago_m: "{n}m ago",
       ago_h: "{n}h ago",
       ago_d: "{n}d ago",
+      load_failed: "Could not connect to server (cold start or network error).",
+      retry_btn: "Retry",
     },
     uk: {
       lang_code: "УКР",
@@ -232,6 +234,8 @@
       ago_m: "{n}хв тому",
       ago_h: "{n}год тому",
       ago_d: "{n}д тому",
+      load_failed: "Не вдалося завантажити дані (холодний старт або помилка мережі).",
+      retry_btn: "Повторити",
     },
     ru: {
       lang_code: "РУС",
@@ -342,6 +346,8 @@
       ago_m: "{n}м назад",
       ago_h: "{n}ч назад",
       ago_d: "{n}д назад",
+      load_failed: "Не удалось загрузить данные (холодный старт или ошибка сети).",
+      retry_btn: "Повторить",
     },
   };
 
@@ -1409,11 +1415,38 @@
     verifyCurrentInvoice("polygon", document.getElementById("poly-tx-input").value);
   });
 
+  async function bootApp() {
+    const tape = document.getElementById("signal-tape");
+    if (tape && !tape.querySelector(".signal-row")) {
+      tape.innerHTML =
+        '<div class="skeleton-row" aria-hidden="true"><div class="skel-bar w-30"></div><div class="skel-bar w-85"></div><div class="skel-bar w-55"></div></div>'.repeat(
+          3
+        );
+    }
+    try {
+      await Promise.all([loadOverview(), loadSignals()]);
+      connectSse();
+    } catch (_) {
+      if (tape) {
+        tape.innerHTML = `
+          <div class="empty-state">
+            <p class="muted-copy">${esc(t("load_failed"))}</p>
+            <div class="empty-retry-wrap">
+              <button class="btn-secondary" id="boot-retry-btn" type="button">${esc(t("retry_btn"))}</button>
+            </div>
+          </div>
+        `;
+        document.getElementById("boot-retry-btn")?.addEventListener("click", () => {
+          haptic("selection");
+          bootApp();
+        });
+      }
+    }
+  }
+
   (async () => {
     applyTranslations();
-    await loadOverview();
-    await loadSignals();
-    connectSse();
+    await bootApp();
     setInterval(() => {
       if (state.tab === "feed") {
         loadOverview().catch(() => {});

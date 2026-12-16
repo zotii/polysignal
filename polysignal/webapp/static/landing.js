@@ -17,7 +17,7 @@
       hero_sub: "PolySignal streams Polymarket CLOB orderbooks and Data API v2 trades 24/7, isolates new wallets and 5c+ velocity spikes, and delivers instant alerts to Telegram and Discord.",
       cta_terminal: "Open Live Terminal",
       cta_bot: "Start @PolySignL_bot",
-      spec_1: "120+ live CLOB streams",
+      spec_1: "120 live CLOB token streams",
       spec_2: "Zero-KYC TON & Polygon",
       spec_3: "1200×675 PNG Receipts",
       spec_badge: "FRESH INSIDER",
@@ -33,7 +33,7 @@
       step2_title: "2. Anti-Noise & Wallet Profiling",
       step2_desc: "Filters out 99c sweeps, 1c dust, and sports noise unless toggled. Profiles wallet age, market count, win rate, and PnL.",
       step3_title: "3. Instant Alert & PNG Receipt",
-      step3_desc: "Pushes via SSE to the terminal, DMs Pro subscribers <2s, and renders 1200×675 Warm Graphite PNG cards for X.",
+      step3_desc: "Pushes via SSE to the terminal, DMs Pro subscribers <2s, and renders 1200×675 PNG receipt cards for X.",
       trig_eyebrow: "DETECTION ENGINE",
       trig_title: "Four deterministic triggers. Zero guesswork.",
       trig1_tag: "FRESH INSIDER",
@@ -49,7 +49,7 @@
       trig4_title: "60s Velocity Repricing",
       trig4_desc: "Detects 5c+ orderbook moves within 60 seconds before broader news feeds catch up.",
       price_eyebrow: "ZERO-KYC CRYPTO BILLING",
-      price_title: "Pay in 10 seconds with TON or Polygon USDC.",
+      price_title: "Pay directly with TON or Polygon USDC.",
       p1_name: "STARTER PASS",
       p1_desc: "Instant <2s DM alerts, 20 market & wallet watchlists, unlocked Insider wallets.",
       p2_name: "PRO MONTHLY",
@@ -72,7 +72,7 @@
       hero_sub: "PolySignal 24/7 слухає стакани CLOB і великі угоди Data API v2, відсіює сміття та миттєво шле алерти про нові гаманці й стрибки 5¢+ у Telegram та Discord.",
       cta_terminal: "Відкрити живий термінал",
       cta_bot: "Запустити @PolySignL_bot",
-      spec_1: "120+ живих потоків CLOB",
+      spec_1: "120 живих потоків CLOB",
       spec_2: "TON та Polygon без KYC",
       spec_3: "PNG-картки 1200×675",
       spec_badge: "ІНСАЙДЕР",
@@ -104,7 +104,7 @@
       trig4_title: "Різкий рух за 60с",
       trig4_desc: "Ловить зміну ціни в стакані на 5¢+ за хвилину ще до реакції новинних стрічок.",
       price_eyebrow: "ОПЛАТА БЕЗ KYC",
-      price_title: "Підключення за 10 секунд через TON або Polygon USDC.",
+      price_title: "Оплата напряму через TON або Polygon USDC.",
       p1_name: "СТАРТОВИЙ",
       p1_desc: "Миттєві алерти <2с у DM, 20 слотів ринків/гаманців, відкриті адреси інсайдерів.",
       p2_name: "PRO МІСЯЦЬ",
@@ -127,7 +127,7 @@
       hero_sub: "PolySignal 24/7 слушает стаканы CLOB и крупные сделки Data API v2, отсекает шум и мгновенно шлёт алерты о новых кошельках и скачках 5¢+ в Telegram и Discord.",
       cta_terminal: "Открыть живой терминал",
       cta_bot: "Запустить @PolySignL_bot",
-      spec_1: "120+ живых потоков CLOB",
+      spec_1: "120 живых потоков CLOB",
       spec_2: "TON и Polygon без KYC",
       spec_3: "PNG-карточки 1200×675",
       spec_badge: "ИНСАЙДЕР",
@@ -159,7 +159,7 @@
       trig4_title: "Резкий сдвиг за 60с",
       trig4_desc: "Ловит движение цены в стакане на 5¢+ за минуту раньше новостных лент.",
       price_eyebrow: "ОПЛАТА БЕЗ KYC",
-      price_title: "Подключение за 10 секунд через TON или Polygon USDC.",
+      price_title: "Оплата напрямую через TON или Polygon USDC.",
       p1_name: "СТАРТОВЫЙ",
       p1_desc: "Мгновенные алерты <2с в DM, 20 слотов рынков/кошельков, открытые адреса инсайдеров.",
       p2_name: "PRO МЕСЯЦ",
@@ -176,33 +176,67 @@
 
   const STAGE_DATA = [
     {
-      tag: "STAGE 01 · INGEST",
-      rows: [
-        ["SOURCE", "wss://ws-subscriptions-clob.polymarket.com"],
-        ["FILTER", "0.04 <= price <= 0.92 · $2,500+ notional"],
-        ["STREAM", "120 active token books · 10s heartbeat"],
-      ],
+      tag: "STAGE 01 · SIGNAL DETECTED",
+      html: `
+        <div class="l-stage-visual">
+          <div class="l-specimen-card">
+            <div class="l-spec-head">
+              <span class="l-badge-insider mono">FRESH INSIDER</span>
+              <span class="l-mono-muted mono">Score 92/99</span>
+            </div>
+            <div class="l-spec-title">High-conviction fresh wallet entry detected</div>
+            <div class="l-meter-track"><div class="l-meter-fill is-live"></div></div>
+            <div class="l-spec-kpis">
+              <div class="l-spec-cell"><span class="l-cell-lbl mono">Action</span><strong class="l-cell-val mono is-buy">BUY Yes @ 24.0¢</strong></div>
+              <div class="l-spec-cell"><span class="l-cell-lbl mono">Size</span><strong class="l-cell-val mono">$18,400</strong></div>
+              <div class="l-spec-cell"><span class="l-cell-lbl mono">Age</span><strong class="l-cell-val mono">4.2h</strong></div>
+            </div>
+          </div>
+          <div class="l-stage-row mono" style="margin-top:10px">
+            <span class="l-muted">PIPELINE</span>
+            <span>0.04 &lt;= price &lt;= 0.92 · Passed sports guard</span>
+          </div>
+        </div>
+      `,
     },
     {
-      tag: "STAGE 02 · SCORE",
-      rows: [
-        ["WALLET AGE", "4.2h (Fresh Insider threshold <= 72h)"],
-        ["CONVICTION", "$18,400 BUY Yes @ 24.0c (1 market)"],
-        ["SCORE", "92 / 99 · Passed sports & dust guard"],
-      ],
+      tag: "STAGE 02 · TELEGRAM DM (<2S)",
+      html: `
+        <div class="l-stage-visual l-tg-bubble">
+          <div class="l-tg-head mono">
+            <span>@PolySignL_bot · INSTANT ALERT</span>
+            <span>92/99</span>
+          </div>
+          <strong>FRESH INSIDER | $18,400 BUY Yes @ 24.0¢</strong>
+          <div class="l-muted">• Wallet age: 4.2h (1 tracked market)</div>
+          <div class="l-muted">• Concentrated position before headline</div>
+          <div class="l-tg-btns mono">
+            <span class="l-tg-btn">Open on Polymarket</span>
+            <span class="l-tg-btn">PNG Receipt Card</span>
+          </div>
+        </div>
+      `,
     },
     {
-      tag: "STAGE 03 · DISPATCH",
-      rows: [
-        ["TERMINAL", "SSE push < 1s + orange arrival highlight"],
-        ["TELEGRAM", "Instant Pro DM + Watchlist alert"],
-        ["SHARE CARD", "1200x675 Warm Graphite PNG ready for X"],
-      ],
+      tag: "STAGE 03 · 1200×675 PNG RECEIPT",
+      html: `
+        <div class="l-stage-visual">
+          <img class="l-stage-png" src="/static/og-preview.png" alt="PolySignal 1200x675 PNG Receipt Card" />
+        </div>
+      `,
     },
   ];
 
-  let currentLang = safeGet("polysignal_lang") || "en";
-  if (!I18N[currentLang]) currentLang = "en";
+  function detectLang() {
+    const saved = safeGet("polysignal_lang");
+    if (saved && I18N[saved]) return saved;
+    const nav = String(navigator.language || navigator.userLanguage || "").toLowerCase();
+    if (nav.startsWith("uk")) return "uk";
+    if (nav.startsWith("ru")) return "ru";
+    return "en";
+  }
+
+  let currentLang = detectLang();
 
   function applyLang(lang) {
     currentLang = I18N[lang] ? lang : "en";
@@ -223,27 +257,43 @@
   });
   applyLang(currentLang);
 
+  let lastRenderedStep = -1;
   function setPipelineStep(idx) {
+    if (idx === lastRenderedStep) return;
+    lastRenderedStep = idx;
     const steps = document.querySelectorAll(".l-pipe-step");
-    steps.forEach((el, i) => el.classList.toggle("is-active", i === idx));
+    steps.forEach((el, i) => {
+      const active = i === idx;
+      el.classList.toggle("is-active", active);
+      el.setAttribute("aria-pressed", String(active));
+    });
     const fill = document.getElementById("pipe-progress-fill");
     if (fill) fill.style.width = `${((idx + 1) / 3) * 100}%`;
     const data = STAGE_DATA[idx] || STAGE_DATA[0];
     const tag = document.getElementById("stage-tag");
     const body = document.getElementById("pipe-stage-body");
     if (tag) tag.textContent = data.tag;
-    if (body) {
-      body.innerHTML = data.rows
-        .map(
-          ([k, v]) =>
-            `<div class="l-stage-row mono"><span class="l-muted">${k}</span><span>${v}</span></div>`
-        )
-        .join("");
-    }
+    if (body) body.innerHTML = data.html;
   }
 
   document.querySelectorAll(".l-pipe-step").forEach((step) => {
-    step.addEventListener("click", () => setPipelineStep(Number(step.dataset.step || 0)));
+    const activate = () => setPipelineStep(Number(step.dataset.step || 0));
+    step.addEventListener("click", activate);
+    step.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        activate();
+      }
+    });
+  });
+
+  setPipelineStep(0);
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      document.querySelectorAll(".l-hero-specimen .l-meter-fill").forEach((el) => {
+        el.classList.add("is-live");
+      });
+    });
   });
 
   const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
