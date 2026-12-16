@@ -32,11 +32,12 @@
 
         <div class="topbar-right">
           <nav class="desktop-nav" aria-label="Primary Navigation">
-            <button class="nav-pill is-active" data-tab="feed">Feed</button>
-            <button class="nav-pill" data-tab="watchlist">Watchlist</button>
-            <button class="nav-pill" data-tab="filters">Filters</button>
-            <button class="nav-pill" data-tab="pro">Pro</button>
+            <button class="nav-pill is-active" data-tab="feed" data-i18n="nav_feed">Feed</button>
+            <button class="nav-pill" data-tab="watchlist" data-i18n="nav_watchlist">Watchlist</button>
+            <button class="nav-pill" data-tab="filters" data-i18n="nav_filters">Filters</button>
+            <button class="nav-pill" data-tab="pro" data-i18n="nav_pro">Pro</button>
           </nav>
+          <button class="lang-btn mono" id="lang-cycle-btn" type="button" aria-label="Switch language">EN</button>
           <span class="plan-badge" id="plan-pill">Free</span>
         </div>
       </div>
@@ -48,15 +49,15 @@
         <!-- Compact Summary Strip -->
         <div class="summary-strip" aria-label="24-hour Signal Metrics">
           <div class="summary-cell">
-            <span class="summary-label">24h Signals</span>
+            <span class="summary-label" data-i18n="kpi_total">24h Signals</span>
             <strong class="summary-val mono" id="kpi-total">—</strong>
           </div>
           <div class="summary-cell">
-            <span class="summary-label">Largest Print</span>
+            <span class="summary-label" data-i18n="kpi_top_bet">Largest Print</span>
             <strong class="summary-val mono" id="kpi-top-bet">—</strong>
           </div>
           <div class="summary-cell">
-            <span class="summary-label">Fresh Insiders</span>
+            <span class="summary-label" data-i18n="kpi_insiders">Fresh Insiders</span>
             <strong class="summary-val mono accent-amber" id="kpi-insiders">—</strong>
           </div>
         </div>
@@ -73,6 +74,7 @@
               id="search-input"
               class="search-input"
               placeholder="Search market, slug, or wallet..."
+              data-i18n-placeholder="search_placeholder"
               aria-label="Search signals"
             />
             <button class="clear-search-btn" id="clear-search-btn" hidden aria-label="Clear search">
@@ -84,15 +86,15 @@
 
           <div class="filter-pills-row">
             <div class="kind-tabs" role="tablist" aria-label="Signal Kind">
-              <button class="kind-pill is-active" data-kind="ALL">All</button>
-              <button class="kind-pill" data-kind="FRESH_INSIDER">Insiders</button>
-              <button class="kind-pill" data-kind="SMART_WALLET">Smart</button>
-              <button class="kind-pill" data-kind="CONVICTION_WHALE">Whales</button>
-              <button class="kind-pill" data-kind="ODDS_SPIKE">Spikes</button>
+              <button class="kind-pill is-active" data-kind="ALL" data-i18n="kind_all">All</button>
+              <button class="kind-pill" data-kind="FRESH_INSIDER" data-i18n="kind_insiders">Insiders</button>
+              <button class="kind-pill" data-kind="SMART_WALLET" data-i18n="kind_smart">Smart</button>
+              <button class="kind-pill" data-kind="CONVICTION_WHALE" data-i18n="kind_whales">Whales</button>
+              <button class="kind-pill" data-kind="ODDS_SPIKE" data-i18n="kind_spikes">Spikes</button>
             </div>
             <button class="sports-pill" id="sports-toggle" aria-pressed="false">
               <span class="sports-dot" aria-hidden="true"></span>
-              <span>Sports</span>
+              <span data-i18n="sports_label">Sports</span>
             </button>
           </div>
         </div>
@@ -101,7 +103,7 @@
         <div class="desk-grid">
           <div class="ledger-panel">
             <div class="signal-tape" id="signal-tape">
-              <div class="empty-state">Loading live Polymarket flow...</div>
+              <div class="empty-state" data-i18n="loading_flow">Loading live Polymarket flow...</div>
             </div>
           </div>
 
@@ -113,8 +115,8 @@
                   <path d="M3 12h4l3-7 4 14 3-7h4"></path>
                 </svg>
               </div>
-              <h3 class="empty-heading">Signal Inspector</h3>
-              <p class="muted-copy">Select any print on the feed to inspect wallet history, price shift, and generate a PNG receipt card.</p>
+              <h3 class="empty-heading" data-i18n="inspector_title">Signal Inspector</h3>
+              <p class="muted-copy" data-i18n="inspector_empty">Select any print on the feed to inspect wallet history, price shift, and generate a PNG receipt card.</p>
             </div>
             <div class="detail-content" id="detail-content" hidden></div>
           </aside>
@@ -126,8 +128,8 @@
         <div class="panel-card">
           <div class="panel-header">
             <div>
-              <span class="eyebrow">Custom Monitoring</span>
-              <h2 class="panel-title">Market Watchlist</h2>
+              <span class="eyebrow" data-i18n="watch_eyebrow">Custom Monitoring</span>
+              <h2 class="panel-title" data-i18n="watch_title">Market Watchlist</h2>
             </div>
             <span class="quota-chip mono" id="watch-quota">0 / 1 slots</span>
           </div>
@@ -137,9 +139,10 @@
               id="watch-input"
               class="obsidian-input"
               placeholder="Paste Polymarket event URL or slug..."
+              data-i18n-placeholder="watch_placeholder"
               required
             />
-            <button type="submit" class="btn-primary">Add Watch</button>
+            <button type="submit" class="btn-primary" data-i18n="watch_add_btn">Add Watch</button>
           </form>
           <p class="form-status" id="watch-status" hidden></p>
           <div class="watch-list" id="watch-list"></div>
@@ -151,15 +154,27 @@
         <div class="panel-card">
           <div class="panel-header">
             <div>
-              <span class="eyebrow">Alert Thresholds</span>
-              <h2 class="panel-title">Feed &amp; Notification Filters</h2>
+              <span class="eyebrow" data-i18n="filters_eyebrow">Alert Thresholds</span>
+              <h2 class="panel-title" data-i18n="filters_title">Feed &amp; Notification Filters</h2>
             </div>
           </div>
 
           <div class="setting-row">
             <div>
-              <div class="setting-title">Minimum Position Size</div>
-              <div class="setting-desc">Hide whale and smart-money fills smaller than this USD amount.</div>
+              <div class="setting-title" data-i18n="lang_title">Interface Language</div>
+              <div class="setting-desc" data-i18n="lang_desc">Switch terminal and alert language between English, Ukrainian, and Russian.</div>
+            </div>
+            <div class="seg-group" id="lang-seg-group" role="group" aria-label="Language">
+              <button class="seg-btn mono is-active" type="button" data-lang="en">EN</button>
+              <button class="seg-btn mono" type="button" data-lang="uk">УКР</button>
+              <button class="seg-btn mono" type="button" data-lang="ru">РУС</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title" data-i18n="min_bet_title">Minimum Position Size</div>
+              <div class="setting-desc" data-i18n="min_bet_desc">Hide whale and smart-money fills smaller than this USD amount.</div>
             </div>
             <div class="seg-group" id="min-bet-group">
               <button class="seg-btn mono" data-usd="2000">$2K</button>
@@ -171,16 +186,16 @@
 
           <div class="setting-row">
             <div>
-              <div class="setting-title">Include Sports &amp; Esports</div>
-              <div class="setting-desc">Show NBA, CS2, UFC, and soccer fills alongside politics, macro, and crypto.</div>
+              <div class="setting-title" data-i18n="sports_filter_title">Include Sports &amp; Esports</div>
+              <div class="setting-desc" data-i18n="sports_filter_desc">Show NBA, CS2, UFC, and soccer fills alongside politics, macro, and crypto.</div>
             </div>
             <button class="toggle-pill" id="filter-sports-btn" aria-pressed="false">Off</button>
           </div>
 
           <div class="setting-row">
             <div>
-              <div class="setting-title">Instant DM Alerts</div>
-              <div class="setting-desc">Deliver real-time (&lt;2s) Telegram alerts directly to your bot chat on Pro/Server plans.</div>
+              <div class="setting-title" data-i18n="alerts_filter_title">Instant DM Alerts</div>
+              <div class="setting-desc" data-i18n="alerts_filter_desc">Deliver real-time (&lt;2s) Telegram alerts directly to your bot chat on Pro/Server plans.</div>
             </div>
             <button class="toggle-pill" id="filter-alerts-btn" aria-pressed="true">On</button>
           </div>
@@ -192,8 +207,8 @@
         <div class="panel-card">
           <div class="panel-header">
             <div>
-              <span class="eyebrow">Zero-KYC Crypto Checkout</span>
-              <h2 class="panel-title">Instant &lt;2s Alerts</h2>
+              <span class="eyebrow" data-i18n="pro_eyebrow">Zero-KYC Crypto Checkout</span>
+              <h2 class="panel-title" data-i18n="pro_title">Instant &lt;2s Alerts</h2>
             </div>
             <span class="quota-chip" id="pro-plan-status">Current: Free</span>
           </div>
@@ -201,29 +216,29 @@
           <div class="tier-grid">
             <article class="tier-card">
               <div class="tier-top">
-                <span class="tier-name">Starter Pass</span>
-                <div class="tier-price mono">$4 <span>/ 7d</span></div>
+                <span class="tier-name" data-i18n="tier_weekly_name">Starter Pass</span>
+                <div class="tier-price mono">$4 <span data-i18n="per_7d">/ 7d</span></div>
               </div>
-              <p class="tier-desc">Instant DM alerts, 20 watchlists, and unlimited PNG receipt cards for 7 days.</p>
-              <button class="btn-secondary buy-tier-btn" data-tier="pro_weekly">Select 7-Day Pass</button>
+              <p class="tier-desc" data-i18n="tier_weekly_desc">Instant DM alerts, 20 watchlists, and unlimited PNG receipt cards for 7 days.</p>
+              <button class="btn-secondary buy-tier-btn" data-tier="pro_weekly" data-i18n="tier_weekly_btn">Select 7-Day Pass</button>
             </article>
 
             <article class="tier-card tier-featured">
               <div class="tier-top">
-                <span class="tier-name accent-cobalt">Pro Monthly</span>
-                <div class="tier-price mono">$9 <span>/ 30d</span></div>
+                <span class="tier-name accent-cobalt" data-i18n="tier_monthly_name">Pro Monthly</span>
+                <div class="tier-price mono">$9 <span data-i18n="per_30d">/ 30d</span></div>
               </div>
-              <p class="tier-desc">Full real-time insider + odds-spike feed, 20 watchlists, and custom USD filters.</p>
-              <button class="btn-primary buy-tier-btn" data-tier="pro_monthly">Select Pro Monthly</button>
+              <p class="tier-desc" data-i18n="tier_monthly_desc">Full real-time insider + odds-spike feed, 20 watchlists, and custom USD filters.</p>
+              <button class="btn-primary buy-tier-btn" data-tier="pro_monthly" data-i18n="tier_monthly_btn">Select Pro Monthly</button>
             </article>
 
             <article class="tier-card">
               <div class="tier-top">
-                <span class="tier-name">Discord Server</span>
-                <div class="tier-price mono">$29 <span>/ 30d</span></div>
+                <span class="tier-name" data-i18n="tier_server_name">Discord Server</span>
+                <div class="tier-price mono">$29 <span data-i18n="per_30d">/ 30d</span></div>
               </div>
-              <p class="tier-desc">Stream live PolySignal embeds straight into your crypto or betting Discord server.</p>
-              <button class="btn-secondary buy-tier-btn" data-tier="server_monthly">Select Server License</button>
+              <p class="tier-desc" data-i18n="tier_server_desc">Stream live PolySignal embeds straight into your crypto or betting Discord server.</p>
+              <button class="btn-secondary buy-tier-btn" data-tier="server_monthly" data-i18n="tier_server_btn">Select Server License</button>
             </article>
           </div>
 
@@ -234,38 +249,38 @@
             </div>
 
             <div class="pay-rail" id="rail-ton" hidden>
-              <div class="rail-title">Telegram Wallet / TON Space (USDT or TON)</div>
+              <div class="rail-title" data-i18n="rail_ton_title">Telegram Wallet / TON Space (USDT or TON)</div>
               <div class="copy-row">
                 <code class="mono-code" id="inv-ton-addr"></code>
-                <button class="btn-mini copy-btn" data-copy="inv-ton-addr">Copy</button>
+                <button class="btn-mini copy-btn" data-copy="inv-ton-addr" data-i18n="copy_btn">Copy</button>
               </div>
               <div class="copy-row">
-                <span class="rail-label">Required Comment</span>
+                <span class="rail-label" data-i18n="required_comment">Required Comment</span>
                 <span class="copy-inline-group">
                   <code class="mono-code accent-cobalt" id="inv-memo"></code>
-                  <button class="btn-mini copy-btn" data-copy="inv-memo">Copy</button>
+                  <button class="btn-mini copy-btn" data-copy="inv-memo" data-i18n="copy_btn">Copy</button>
                 </span>
               </div>
               <div class="rail-actions">
-                <a class="btn-primary" id="open-ton-wallet-btn" href="#" target="_blank" rel="noopener">Open in TON Wallet</a>
-                <button class="btn-secondary" id="verify-ton-btn">Verify TON Payment</button>
+                <a class="btn-primary" id="open-ton-wallet-btn" href="#" target="_blank" rel="noopener" data-i18n="open_ton_wallet">Open in TON Wallet</a>
+                <button class="btn-secondary" id="verify-ton-btn" data-i18n="verify_ton_btn">Verify TON Payment</button>
               </div>
             </div>
 
             <div class="pay-rail" id="rail-poly" hidden>
-              <div class="rail-title">Polygon (USDC / USDC.e)</div>
+              <div class="rail-title" data-i18n="rail_poly_title">Polygon (USDC / USDC.e)</div>
               <div class="copy-row">
                 <code class="mono-code" id="inv-poly-addr"></code>
-                <button class="btn-mini copy-btn" data-copy="inv-poly-addr">Copy</button>
+                <button class="btn-mini copy-btn" data-copy="inv-poly-addr" data-i18n="copy_btn">Copy</button>
               </div>
               <div class="poly-verify-row">
-                <input type="text" id="poly-tx-input" class="obsidian-input" placeholder="0x Polygon tx hash..." />
-                <button class="btn-secondary" id="verify-poly-btn">Verify TX</button>
+                <input type="text" id="poly-tx-input" class="obsidian-input" placeholder="0x Polygon tx hash..." data-i18n-placeholder="poly_tx_placeholder" />
+                <button class="btn-secondary" id="verify-poly-btn" data-i18n="verify_poly_btn">Verify TX</button>
               </div>
             </div>
 
             <div class="pay-rail" id="rail-unconfigured" hidden>
-              <p class="muted-copy">Merchant wallet address is not configured in <code>.env</code> yet.</p>
+              <p class="muted-copy" data-i18n="rail_unconfigured">Merchant wallet address is not configured in .env yet.</p>
             </div>
 
             <p class="form-status" id="inv-status" hidden></p>
@@ -280,13 +295,13 @@
         <svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
           <path d="M3 12h4l3-7 4 14 3-7h4"></path>
         </svg>
-        <span>Feed</span>
+        <span data-i18n="dock_feed">Feed</span>
       </button>
       <button class="dock-btn" data-tab="watchlist">
         <svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
           <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
         </svg>
-        <span>Watchlist</span>
+        <span data-i18n="dock_watchlist">Watchlist</span>
       </button>
       <button class="dock-btn" data-tab="filters">
         <svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
@@ -300,19 +315,20 @@
           <line x1="9" y1="8" x2="15" y2="8"></line>
           <line x1="17" y1="16" x2="23" y2="16"></line>
         </svg>
-        <span>Filters</span>
+        <span data-i18n="dock_filters">Filters</span>
       </button>
       <button class="dock-btn" data-tab="pro">
         <svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
           <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
         </svg>
-        <span>Pro</span>
+        <span data-i18n="dock_pro">Pro</span>
       </button>
     </nav>
   </div>
 
   <!-- Mobile Detail Backdrop -->
   <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="/static/app.js"></script>
 </body>

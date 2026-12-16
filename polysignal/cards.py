@@ -104,8 +104,10 @@ def render_signal_card(signal: Signal, signal_id: int | None = None) -> bytes:
 
     # 3 Elevated KPI tiles
     box_y1, box_y2 = 332, 448
+    action_raw = f"{signal.side} {signal.outcome}"
+    action_val = action_raw if len(action_raw) <= 18 else action_raw[:17].rstrip() + "…"
     tiles = [
-        (64, 412, "Action", f"{signal.side} {signal.outcome}"[:18], sem_color),
+        (64, 412, "Action", action_val, sem_color),
         (
             428,
             804,
@@ -138,9 +140,9 @@ def render_signal_card(signal: Signal, signal_id: int | None = None) -> bytes:
     ts_str = datetime.fromtimestamp(signal.detected_at, tz=timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     id_part = f"#{signal_id}  ·  " if signal_id is not None else ""
     draw.line([64, 594, width - 64, 594], fill=_BORDER, width=1)
-    draw.text((64, 608), f"PolySignal  ·  {id_part}{ts_str}", font=font_footer, fill=_MUTED)
+    draw.text((64, 608), f"PolySignal (@PolySignL_bot)  ·  {id_part}{ts_str}", font=font_footer, fill=_MUTED)
     wallet_foot = signal.wallet_label if signal.wallet else "Live Polymarket Flow"
-    draw.text((width - 380, 608), wallet_foot[:36], font=font_footer, fill=_TEXT)
+    draw.text((width - 360, 608), wallet_foot[:28], font=font_footer, fill=_TEXT)
 
     buf = io.BytesIO()
     img.save(buf, format="PNG", optimize=True)

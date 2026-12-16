@@ -120,6 +120,7 @@ def create_webapp(
                     "min_usd": user_row["min_usd"],
                     "include_sports": bool(user_row["include_sports"]),
                     "alerts_enabled": bool(user_row["alerts_enabled"]),
+                    "lang": user_row.get("lang") or "en",
                 },
                 "wallets": {
                     "ton_configured": has_ton,
@@ -187,17 +188,21 @@ def create_webapp(
         min_usd = body.get("min_usd")
         include_sports = body.get("include_sports")
         alerts_enabled = body.get("alerts_enabled")
+        raw_lang = body.get("lang")
+        lang_val = str(raw_lang).lower() if raw_lang in ("en", "uk", "ru") else None
         updated = await db.update_user_filters(
             user_ident.telegram_id,
             min_usd=float(min_usd) if min_usd is not None else None,
             include_sports=bool(include_sports) if include_sports is not None else None,
             alerts_enabled=bool(alerts_enabled) if alerts_enabled is not None else None,
+            lang=lang_val,
         )
         return web.json_response(
             {
                 "min_usd": updated["min_usd"],
                 "include_sports": bool(updated["include_sports"]),
                 "alerts_enabled": bool(updated["alerts_enabled"]),
+                "lang": updated.get("lang") or "en",
             }
         )
 

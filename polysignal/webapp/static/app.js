@@ -3,9 +3,322 @@
   if (tg) {
     tg.ready();
     tg.expand();
+    try {
+      tg.setHeaderColor?.("#12161d");
+      tg.setBackgroundColor?.("#0b0d11");
+    } catch (_) {}
   }
 
   const initData = tg ? tg.initData || "" : "";
+
+  const I18N = {
+    en: {
+      lang_code: "EN",
+      nav_feed: "Feed",
+      nav_watchlist: "Watchlist",
+      nav_filters: "Filters",
+      nav_pro: "Pro",
+      dock_feed: "Feed",
+      dock_watchlist: "Watchlist",
+      dock_filters: "Filters",
+      dock_pro: "Pro",
+      live: "Live",
+      plan_free: "Free",
+      kpi_total: "24h Signals",
+      kpi_top_bet: "Largest Print",
+      kpi_insiders: "Fresh Insiders",
+      search_placeholder: "Search market, slug, or wallet...",
+      kind_all: "All",
+      kind_insiders: "Insiders",
+      kind_smart: "Smart",
+      kind_whales: "Whales",
+      kind_spikes: "Spikes",
+      sports_label: "Sports",
+      loading_flow: "Loading live Polymarket flow...",
+      empty_signals: "No signals match your current filters. Try toggling Sports or lowering Min Size.",
+      inspector_title: "Signal Inspector",
+      inspector_empty: "Select any print on the feed to inspect wallet history, price shift, and generate a PNG receipt card.",
+      watch_eyebrow: "Custom Monitoring",
+      watch_title: "Market Watchlist",
+      watch_placeholder: "Paste Polymarket event URL or slug...",
+      watch_add_btn: "Add Watch",
+      watch_empty: "No markets watched yet. Paste any Polymarket URL above.",
+      watch_slots: "{used} / {limit} slots",
+      remove: "Remove",
+      filters_eyebrow: "Alert Thresholds",
+      filters_title: "Feed & Notification Filters",
+      lang_title: "Interface Language",
+      lang_desc: "Switch terminal and alert language between English, Ukrainian, and Russian.",
+      min_bet_title: "Minimum Position Size",
+      min_bet_desc: "Hide whale and smart-money fills smaller than this USD amount.",
+      sports_filter_title: "Include Sports & Esports",
+      sports_filter_desc: "Show NBA, CS2, UFC, and soccer fills alongside politics, macro, and crypto.",
+      alerts_filter_title: "Instant DM Alerts",
+      alerts_filter_desc: "Deliver real-time (<2s) Telegram alerts directly to your bot chat on Pro/Server plans.",
+      on: "On",
+      off: "Off",
+      pro_eyebrow: "Zero-KYC Crypto Checkout",
+      pro_title: "Instant <2s Alerts",
+      current_plan: "Current: {plan}",
+      per_7d: "/ 7d",
+      per_30d: "/ 30d",
+      tier_weekly_name: "Starter Pass",
+      tier_weekly_desc: "Instant DM alerts, 20 watchlists, and unlimited PNG receipt cards for 7 days.",
+      tier_weekly_btn: "Select 7-Day Pass",
+      tier_monthly_name: "Pro Monthly",
+      tier_monthly_desc: "Full real-time insider + odds-spike feed, 20 watchlists, and custom USD filters.",
+      tier_monthly_btn: "Select Pro Monthly",
+      tier_server_name: "Discord Server",
+      tier_server_desc: "Stream live PolySignal embeds straight into your crypto or betting Discord server.",
+      tier_server_btn: "Select Server License",
+      invoice_title: "Invoice #{id} ({plan})",
+      rail_ton_title: "Telegram Wallet / TON Space (USDT or TON)",
+      required_comment: "Required Comment",
+      copy_btn: "Copy",
+      copied_btn: "Copied",
+      open_ton_wallet: "Open in TON Wallet",
+      verify_ton_btn: "Verify TON Payment",
+      rail_poly_title: "Polygon (USDC / USDC.e)",
+      poly_tx_placeholder: "0x Polygon tx hash...",
+      verify_poly_btn: "Verify TX",
+      rail_unconfigured: "Merchant wallet address is not configured in .env yet.",
+      badge_FRESH_INSIDER: "Insider",
+      badge_SMART_WALLET: "Smart Money",
+      badge_CONVICTION_WHALE: "Whale",
+      badge_ODDS_SPIKE: "Odds Spike",
+      score_short: "Score {score}",
+      score_full: "#{id} · Score {score}/99",
+      close: "Close",
+      action_lbl: "Action",
+      odds_lbl: "Odds",
+      size_lbl: "Position Size",
+      wallet_lbl: "Wallet",
+      orderbook_spike: "Orderbook Spike",
+      orderbook_velocity: "Orderbook Velocity",
+      open_polymarket: "Open on Polymarket",
+      trade_now: "Open market on Polymarket",
+      add_watch_btn: "+ Watchlist",
+      watching_btn: "Watching",
+      png_card_btn: "PNG Receipt Card",
+      card_generating: "Generating PNG receipt card...",
+      card_error: "Could not render PNG card.",
+      checking_tx: "Checking blockchain confirmation...",
+      waiting_ton_auto: "Waiting for TON transfer... Checking automatically.",
+      verified_ok: "Verified ({asset})! Plan {plan} activated.",
+      upgrade_cta: "Upgrade Pro",
+      ago_s: "{n}s ago",
+      ago_m: "{n}m ago",
+      ago_h: "{n}h ago",
+      ago_d: "{n}d ago",
+    },
+    uk: {
+      lang_code: "УКР",
+      nav_feed: "Стрічка",
+      nav_watchlist: "Обране",
+      nav_filters: "Фільтри",
+      nav_pro: "Pro",
+      dock_feed: "Стрічка",
+      dock_watchlist: "Обране",
+      dock_filters: "Фільтри",
+      dock_pro: "Pro",
+      live: "Онлайн",
+      plan_free: "Free",
+      kpi_total: "Сигнали 24г",
+      kpi_top_bet: "Макс. угода",
+      kpi_insiders: "Інсайдери",
+      search_placeholder: "Пошук ринку, slug або гаманця...",
+      kind_all: "Усі",
+      kind_insiders: "Інсайдери",
+      kind_smart: "Смарт",
+      kind_whales: "Кити",
+      kind_spikes: "Стрибки",
+      sports_label: "Спорт",
+      loading_flow: "Завантаження живого потоку Polymarket...",
+      empty_signals: "За цими фільтрами сигналів немає. Спробуйте увімкнути Спорт або зменшити мін. суму.",
+      inspector_title: "Інспектор сигналу",
+      inspector_empty: "Оберіть будь-який запис у стрічці, щоб перевірити історію гаманця, рух коефіцієнтів і згенерувати PNG-картку.",
+      watch_eyebrow: "Персональний моніторинг",
+      watch_title: "Обрані ринки",
+      watch_placeholder: "Вставте посилання на подію Polymarket або slug...",
+      watch_add_btn: "Додати",
+      watch_empty: "Список обраного порожній. Вставте посилання Polymarket вище.",
+      watch_slots: "{used} / {limit} слотів",
+      remove: "Видалити",
+      filters_eyebrow: "Пороги сповіщень",
+      filters_title: "Фільтри стрічки та бота",
+      lang_title: "Мова інтерфейсу",
+      lang_desc: "Перемикання мови термінала та сповіщень між англійською, українською та російською.",
+      min_bet_title: "Мінімальний розмір угоди",
+      min_bet_desc: "Приховувати угоди китів та смарт-гаманців, менші за цю суму в USD.",
+      sports_filter_title: "Показувати Спорт та Кіберспорт",
+      sports_filter_desc: "Відображати NBA, CS2, UFC і футбол разом із політикою, макро та крипто.",
+      alerts_filter_title: "Миттєві сповіщення в DM",
+      alerts_filter_desc: "Надсилати алерти в реальному часі (<2с) у чат бота на тарифах Pro / Server.",
+      on: "Увімк",
+      off: "Вимк",
+      pro_eyebrow: "Оплата без KYC",
+      pro_title: "Миттєві алерти <2с",
+      current_plan: "Тариф: {plan}",
+      per_7d: "/ 7д",
+      per_30d: "/ 30д",
+      tier_weekly_name: "Стартовий",
+      tier_weekly_desc: "Миттєві алерти в DM, 20 слотів обраного та безлімітні PNG-картки на 7 днів.",
+      tier_weekly_btn: "Обрати на 7 днів",
+      tier_monthly_name: "Pro Місяць",
+      tier_monthly_desc: "Повний потік інсайдерів і стрибків коефіцієнтів у реальному часі, 20 слотів і фільтри.",
+      tier_monthly_btn: "Обрати Pro Місяць",
+      tier_server_name: "Discord Сервер",
+      tier_server_desc: "Транслюйте живі сигнали PolySignal прямо у ваш крипто- або беттінг-сервер Discord.",
+      tier_server_btn: "Обрати ліцензію",
+      invoice_title: "Рахунок #{id} ({plan})",
+      rail_ton_title: "Telegram Wallet / TON Space (USDT або TON)",
+      required_comment: "Обов'язковий коментар",
+      copy_btn: "Копія",
+      copied_btn: "Скопійовано",
+      open_ton_wallet: "Відкрити TON Wallet",
+      verify_ton_btn: "Перевірити оплату TON",
+      rail_poly_title: "Polygon (USDC / USDC.e)",
+      poly_tx_placeholder: "0x хеш транзакції Polygon...",
+      verify_poly_btn: "Перевірити TX",
+      rail_unconfigured: "Адреса гаманця ще не налаштована в .env.",
+      badge_FRESH_INSIDER: "Інсайдер",
+      badge_SMART_WALLET: "Смарт-гаманець",
+      badge_CONVICTION_WHALE: "Кит",
+      badge_ODDS_SPIKE: "Стрибок",
+      score_short: "Бал {score}",
+      score_full: "#{id} · Бал {score}/99",
+      close: "Закрити",
+      action_lbl: "Дія",
+      odds_lbl: "Коефіцієнт",
+      size_lbl: "Розмір угоди",
+      wallet_lbl: "Гаманець",
+      orderbook_spike: "Стрибок стакану",
+      orderbook_velocity: "Швидкість стакану",
+      open_polymarket: "Відкрити на Polymarket",
+      trade_now: "Відкрити ринок на Polymarket",
+      add_watch_btn: "+ В обране",
+      watching_btn: "В обраному",
+      png_card_btn: "PNG-картка",
+      card_generating: "Генерація PNG-картки...",
+      card_error: "Не вдалося згенерувати PNG-картку.",
+      checking_tx: "Перевірка підтвердження в блокчейні...",
+      waiting_ton_auto: "Очікуємо переказ TON... Перевіряємо автоматично.",
+      verified_ok: "Підтверджено ({asset})! Тариф {plan} активовано.",
+      upgrade_cta: "Оформити Pro",
+      ago_s: "{n}с тому",
+      ago_m: "{n}хв тому",
+      ago_h: "{n}год тому",
+      ago_d: "{n}д тому",
+    },
+    ru: {
+      lang_code: "РУС",
+      nav_feed: "Лента",
+      nav_watchlist: "Избранное",
+      nav_filters: "Фильтры",
+      nav_pro: "Pro",
+      dock_feed: "Лента",
+      dock_watchlist: "Избранное",
+      dock_filters: "Фильтры",
+      dock_pro: "Pro",
+      live: "Онлайн",
+      plan_free: "Free",
+      kpi_total: "Сигналы 24ч",
+      kpi_top_bet: "Макс. сделка",
+      kpi_insiders: "Инсайдеры",
+      search_placeholder: "Поиск рынка, slug или кошелька...",
+      kind_all: "Все",
+      kind_insiders: "Инсайдеры",
+      kind_smart: "Смарт",
+      kind_whales: "Киты",
+      kind_spikes: "Скачки",
+      sports_label: "Спорт",
+      loading_flow: "Загрузка живого потока Polymarket...",
+      empty_signals: "По текущим фильтрам сигналов нет. Попробуйте включить Спорт или снизить мин. сумму.",
+      inspector_title: "Инспектор сигнала",
+      inspector_empty: "Выберите любую сделку в ленте, чтобы изучить историю кошелька, сдвиг цены и создать PNG-карточку.",
+      watch_eyebrow: "Персональный мониторинг",
+      watch_title: "Избранные рынки",
+      watch_placeholder: "Вставьте ссылку на событие Polymarket или slug...",
+      watch_add_btn: "Добавить",
+      watch_empty: "Список избранного пуст. Вставьте ссылку Polymarket выше.",
+      watch_slots: "{used} / {limit} слотов",
+      remove: "Удалить",
+      filters_eyebrow: "Пороги уведомлений",
+      filters_title: "Фильтры ленты и бота",
+      lang_title: "Язык интерфейса",
+      lang_desc: "Переключение языка терминала и уведомлений между английским, украинским и русским.",
+      min_bet_title: "Минимальный размер сделки",
+      min_bet_desc: "Скрывать сделки китов и смарт-кошельков меньше этой суммы в USD.",
+      sports_filter_title: "Показывать Спорт и Киберспорт",
+      sports_filter_desc: "Показывать NBA, CS2, UFC и футбол вместе с политикой, макро и крипто.",
+      alerts_filter_title: "Мгновенные алерты в DM",
+      alerts_filter_desc: "Отправлять алерты в реальном времени (<2с) в чат бота на тарифах Pro / Server.",
+      on: "Вкл",
+      off: "Выкл",
+      pro_eyebrow: "Оплата без KYC",
+      pro_title: "Мгновенные алерты <2с",
+      current_plan: "Тариф: {plan}",
+      per_7d: "/ 7д",
+      per_30d: "/ 30д",
+      tier_weekly_name: "Стартовый",
+      tier_weekly_desc: "Мгновенные алерты в DM, 20 слотов избранного и безлимитные PNG-карточки на 7 дней.",
+      tier_weekly_btn: "Выбрать на 7 дней",
+      tier_monthly_name: "Pro Месяц",
+      tier_monthly_desc: "Полный поток инсайдеров и скачков коэффициентов в реальном времени, 20 слотов и фильтры.",
+      tier_monthly_btn: "Выбрать Pro Месяц",
+      tier_server_name: "Discord Сервер",
+      tier_server_desc: "Транслируйте живые сигналы PolySignal прямо в ваш крипто- или беттинг-сервер Discord.",
+      tier_server_btn: "Выбрать лицензию",
+      invoice_title: "Счёт #{id} ({plan})",
+      rail_ton_title: "Telegram Wallet / TON Space (USDT или TON)",
+      required_comment: "Обязательный комментарий",
+      copy_btn: "Копия",
+      copied_btn: "Скопировано",
+      open_ton_wallet: "Открыть TON Wallet",
+      verify_ton_btn: "Проверить оплату TON",
+      rail_poly_title: "Polygon (USDC / USDC.e)",
+      poly_tx_placeholder: "0x хэш транзакции Polygon...",
+      verify_poly_btn: "Проверить TX",
+      rail_unconfigured: "Адрес кошелька ещё не настроен в .env.",
+      badge_FRESH_INSIDER: "Инсайдер",
+      badge_SMART_WALLET: "Смарт-кошелёк",
+      badge_CONVICTION_WHALE: "Кит",
+      badge_ODDS_SPIKE: "Скачок",
+      score_short: "Балл {score}",
+      score_full: "#{id} · Балл {score}/99",
+      close: "Закрыть",
+      action_lbl: "Действие",
+      odds_lbl: "Коэффициент",
+      size_lbl: "Размер сделки",
+      wallet_lbl: "Кошелёк",
+      orderbook_spike: "Скачок стакана",
+      orderbook_velocity: "Скорость стакана",
+      open_polymarket: "Открыть на Polymarket",
+      trade_now: "Открыть рынок на Polymarket",
+      add_watch_btn: "+ В избранное",
+      watching_btn: "В избранном",
+      png_card_btn: "PNG-карточка",
+      card_generating: "Генерация PNG-карточки...",
+      card_error: "Не удалось создать PNG-карточку.",
+      checking_tx: "Проверка подтверждения в блокчейне...",
+      waiting_ton_auto: "Ожидаем перевод TON... Проверяем автоматически.",
+      verified_ok: "Подтверждено ({asset})! Тариф {plan} активирован.",
+      upgrade_cta: "Оформить Pro",
+      ago_s: "{n}с назад",
+      ago_m: "{n}м назад",
+      ago_h: "{n}ч назад",
+      ago_d: "{n}д назад",
+    },
+  };
+
+  function detectInitialLang() {
+    const saved = localStorage.getItem("polysignal_lang");
+    if (saved && I18N[saved]) return saved;
+    const tgCode = String(tg?.initDataUnsafe?.user?.language_code || "").toLowerCase();
+    if (tgCode.startsWith("uk")) return "uk";
+    if (tgCode.startsWith("ru")) return "ru";
+    return "en";
+  }
 
   const state = {
     tab: "feed",
@@ -14,12 +327,123 @@
     search: "",
     minUsd: 3000,
     alertsEnabled: true,
+    lang: detectInitialLang(),
     plan: "free",
     signals: [],
     selectedId: null,
     overview: null,
     invoice: null,
   };
+
+  let tonPollTimer = null;
+  let toastTimer = null;
+
+  function t(key, vars = {}) {
+    const dict = I18N[state.lang] || I18N.en;
+    let str = dict[key] ?? I18N.en[key] ?? key;
+    for (const [k, v] of Object.entries(vars)) {
+      str = str.replaceAll(`{${k}}`, String(v));
+    }
+    return str;
+  }
+
+  function haptic(kind = "selection") {
+    try {
+      if (!tg?.HapticFeedback) return;
+      if (kind === "selection") {
+        tg.HapticFeedback.selectionChanged?.();
+      } else {
+        tg.HapticFeedback.notificationOccurred?.(kind);
+      }
+    } catch (_) {}
+  }
+
+  function showToast(message, opts = {}) {
+    const el = document.getElementById("toast");
+    if (!el) return;
+    clearTimeout(toastTimer);
+    const actionHtml = opts.actionLabel
+      ? `<button class="btn-mini" id="toast-action-btn" type="button">${esc(opts.actionLabel)}</button>`
+      : "";
+    el.innerHTML = `<span>${esc(message)}</span>${actionHtml}`;
+    el.hidden = false;
+    if (opts.actionLabel && typeof opts.onAction === "function") {
+      document.getElementById("toast-action-btn")?.addEventListener("click", () => {
+        el.hidden = true;
+        opts.onAction();
+      });
+    }
+    toastTimer = setTimeout(() => {
+      el.hidden = true;
+    }, opts.durationMs || 4000);
+  }
+
+  function stopTonAutoPoll() {
+    if (tonPollTimer) {
+      clearInterval(tonPollTimer);
+      tonPollTimer = null;
+    }
+  }
+
+  function applyTranslations() {
+    document.documentElement.lang = state.lang;
+    const cycleBtn = document.getElementById("lang-cycle-btn");
+    if (cycleBtn) cycleBtn.textContent = t("lang_code");
+
+    document.querySelectorAll("#lang-seg-group .seg-btn").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.dataset.lang === state.lang);
+    });
+
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.getAttribute("data-i18n");
+      if (key) el.textContent = t(key);
+    });
+
+    document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-placeholder");
+      if (key) el.setAttribute("placeholder", t(key));
+    });
+
+    if (state.overview) {
+      updateOverviewLabels(state.overview);
+    }
+    syncFilterControls();
+    renderSignals();
+    const detailPanel = document.getElementById("detail-panel");
+    const detailVisible =
+      state.tab === "feed" &&
+      (window.innerWidth >= 1024 || detailPanel.classList.contains("is-open"));
+    if (
+      state.selectedId !== null &&
+      detailVisible &&
+      !document.getElementById("detail-content").hidden
+    ) {
+      openDetail(state.selectedId, { silent: true });
+    }
+    if (state.tab === "watchlist") {
+      loadWatchlist().catch(() => {});
+    }
+    if (state.invoice) {
+      document.getElementById("inv-title").textContent = t("invoice_title", {
+        id: state.invoice.invoice_id,
+        plan: String(state.invoice.plan || "").toUpperCase(),
+      });
+    }
+  }
+
+  async function setLanguage(lang, { persist = true } = {}) {
+    if (!I18N[lang]) return;
+    state.lang = lang;
+    localStorage.setItem("polysignal_lang", lang);
+    haptic("selection");
+    applyTranslations();
+    if (persist) {
+      api("/api/filters", {
+        method: "POST",
+        body: JSON.stringify({ lang }),
+      }).catch(() => {});
+    }
+  }
 
   async function api(path, options = {}) {
     const headers = {
@@ -30,7 +454,9 @@
     const resp = await fetch(path, { ...options, headers });
     const data = await resp.json().catch(() => ({}));
     if (!resp.ok) {
-      throw new Error(data.error || `Request failed (${resp.status})`);
+      const err = new Error(data.error || `Request failed (${resp.status})`);
+      err.status = resp.status;
+      throw err;
     }
     return data;
   }
@@ -51,22 +477,22 @@
 
   function timeAgo(ts) {
     const diff = Math.max(0, Math.floor(Date.now() / 1000 - Number(ts || 0)));
-    if (diff < 60) return `${diff}s ago`;
-    if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
-    if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
-    return `${Math.floor(diff / 86400)}d ago`;
+    if (diff < 60) return t("ago_s", { n: diff });
+    if (diff < 3600) return t("ago_m", { n: Math.floor(diff / 60) });
+    if (diff < 86400) return t("ago_h", { n: Math.floor(diff / 3600) });
+    return t("ago_d", { n: Math.floor(diff / 86400) });
   }
 
   function kindMeta(kind) {
     switch (kind) {
       case "FRESH_INSIDER":
-        return { label: "Insider", cls: "type-FRESH_INSIDER" };
+        return { label: t("badge_FRESH_INSIDER"), cls: "type-FRESH_INSIDER" };
       case "SMART_WALLET":
-        return { label: "Smart Money", cls: "type-SMART_WALLET" };
+        return { label: t("badge_SMART_WALLET"), cls: "type-SMART_WALLET" };
       case "CONVICTION_WHALE":
-        return { label: "Whale", cls: "type-CONVICTION_WHALE" };
+        return { label: t("badge_CONVICTION_WHALE"), cls: "type-CONVICTION_WHALE" };
       case "ODDS_SPIKE":
-        return { label: "Odds Spike", cls: "type-ODDS_SPIKE" };
+        return { label: t("badge_ODDS_SPIKE"), cls: "type-ODDS_SPIKE" };
       default:
         return { label: kind, cls: "type-ODDS_SPIKE" };
     }
@@ -84,7 +510,7 @@
   function renderSignals() {
     const container = document.getElementById("signal-tape");
     if (!state.signals.length) {
-      container.innerHTML = `<div class="empty-state">No signals match your current filters. Try toggling Sports or lowering Min Size.</div>`;
+      container.innerHTML = `<div class="empty-state">${esc(t("empty_signals"))}</div>`;
       return;
     }
     container.innerHTML = state.signals
@@ -105,15 +531,23 @@
           rightMetric = `<span class="size-text mono ${diffC >= 0 ? "delta-buy" : "delta-sell"}">${diffC >= 0 ? "+" : ""}${diffC.toFixed(1)}¢</span>`;
         }
 
+        const extraWalletChip =
+          s.wallet_win_rate !== null && s.wallet_win_rate !== undefined
+            ? `<span class="meta-text mono">· WR ${Math.round(Number(s.wallet_win_rate) * 100)}%</span>`
+            : s.wallet_age_hours !== null && s.wallet_age_hours !== undefined && s.wallet_age_hours <= 48
+              ? `<span class="meta-text mono">· ${Number(s.wallet_age_hours).toFixed(1)}h</span>`
+              : "";
+
         return `
           <article class="signal-row ${isSelected ? "is-selected" : ""}" data-id="${s.id}" tabindex="0">
             <div class="row-top">
               <div class="row-badges">
-                <span class="type-badge ${meta.cls}">${meta.label}</span>
-                <span class="meta-text mono">Score ${s.severity}</span>
+                <span class="type-badge ${meta.cls}">${esc(meta.label)}</span>
+                <span class="meta-text mono">${esc(t("score_short", { score: s.severity }))}</span>
                 ${s.wallet ? `<span class="meta-text mono">· ${esc(s.wallet_label)}</span>` : ""}
+                ${extraWalletChip}
               </div>
-              <span class="meta-text mono">${timeAgo(s.detected_at)}</span>
+              <span class="meta-text mono">${esc(timeAgo(s.detected_at))}</span>
             </div>
             <h3 class="row-title">${esc(s.market_title)}</h3>
             <div class="row-exec">
@@ -121,7 +555,15 @@
                 <span class="side-pill ${isBuy ? "is-buy" : "is-sell"}">${esc(s.side)} ${esc(s.outcome)}</span>
                 <span class="odds-text mono">${oddsStr}</span>
               </div>
-              ${rightMetric}
+              <div class="exec-right">
+                ${rightMetric}
+                <a class="row-trade-link" href="${esc(s.polymarket_url)}" target="_blank" rel="noopener" title="${esc(t("trade_now"))}" aria-label="${esc(t("trade_now"))}">
+                  <svg class="icon-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M7 17L17 7"></path>
+                    <path d="M7 7h10v10"></path>
+                  </svg>
+                </a>
+              </div>
             </div>
             ${renderProbBar(s.price, isBuy)}
           </article>
@@ -130,9 +572,10 @@
       .join("");
   }
 
-  function openDetail(sigId) {
+  function openDetail(sigId, { silent = false } = {}) {
     const sig = state.signals.find((x) => x.id === sigId);
     if (!sig) return;
+    if (!silent) haptic("selection");
     state.selectedId = sigId;
     renderSignals();
 
@@ -146,6 +589,10 @@
     panel.classList.add("is-open");
     if (window.innerWidth < 1024) {
       backdrop.hidden = false;
+      document.body.classList.add("drawer-open");
+      try {
+        tg?.BackButton?.show?.();
+      } catch (_) {}
     }
 
     const meta = kindMeta(sig.kind);
@@ -157,7 +604,7 @@
 
     const walletHtml = sig.wallet
       ? `<a href="${esc(sig.wallet_profile_url)}" target="_blank" rel="noopener">${esc(sig.wallet_label)}</a>`
-      : esc(sig.wallet_label || "Orderbook Velocity");
+      : esc(sig.wallet_label || t("orderbook_velocity"));
 
     const reasonsHtml = (sig.reason_lines || [])
       .map((r) => `<li>${esc(r)}</li>`)
@@ -168,45 +615,57 @@
         <div class="drawer-grab" aria-hidden="true"></div>
         <div class="detail-header">
           <div class="row-badges">
-            <span class="type-badge ${meta.cls}">${meta.label}</span>
-            <span class="meta-text mono">#${sig.id} · Score ${sig.severity}/99</span>
+            <span class="type-badge ${meta.cls}">${esc(meta.label)}</span>
+            <span class="meta-text mono">${esc(t("score_full", { id: sig.id, score: sig.severity }))}</span>
           </div>
-          <button class="close-drawer-btn" id="close-drawer-btn">Close</button>
+          <button class="close-drawer-btn" id="close-drawer-btn">${esc(t("close"))}</button>
         </div>
       </div>
       <h3 class="detail-title">${esc(sig.market_title)}</h3>
       ${renderProbBar(sig.price, isBuy)}
       <div class="detail-grid">
         <div class="detail-cell">
-          <span class="cell-label">Action</span>
+          <span class="cell-label">${esc(t("action_lbl"))}</span>
           <span class="detail-val mono">${esc(sig.side)} ${esc(sig.outcome)}</span>
         </div>
         <div class="detail-cell">
-          <span class="cell-label">Odds</span>
+          <span class="cell-label">${esc(t("odds_lbl"))}</span>
           <span class="detail-val mono">${oddsVal}</span>
         </div>
         <div class="detail-cell">
-          <span class="cell-label">Position Size</span>
-          <span class="detail-val mono">${sig.notional_usdc > 0 ? fmtUsd(sig.notional_usdc) : "Orderbook Spike"}</span>
+          <span class="cell-label">${esc(t("size_lbl"))}</span>
+          <span class="detail-val mono">${sig.notional_usdc > 0 ? fmtUsd(sig.notional_usdc) : esc(t("orderbook_spike"))}</span>
         </div>
         <div class="detail-cell">
-          <span class="cell-label">Wallet</span>
+          <span class="cell-label">${esc(t("wallet_lbl"))}</span>
           <span class="detail-val mono">${walletHtml}</span>
         </div>
       </div>
       <ul class="reason-list">${reasonsHtml}</ul>
       <div class="detail-actions">
-        <a class="btn-primary" href="${esc(sig.polymarket_url)}" target="_blank" rel="noopener">Open on Polymarket</a>
-        <button class="btn-secondary" id="watch-from-detail-btn" data-slug="${esc(sig.event_slug || sig.market_slug)}">+ Watchlist</button>
-        <button class="btn-secondary" id="render-card-btn" data-id="${sig.id}">PNG Receipt Card</button>
+        <a class="btn-primary" href="${esc(sig.polymarket_url)}" target="_blank" rel="noopener">${esc(t("open_polymarket"))}</a>
+        <button class="btn-secondary" id="watch-from-detail-btn" data-slug="${esc(sig.event_slug || sig.market_slug)}">${esc(t("add_watch_btn"))}</button>
+        <button class="btn-secondary" id="render-card-btn" data-id="${sig.id}">${esc(t("png_card_btn"))}</button>
       </div>
       <div id="card-preview-slot"></div>
     `;
 
     document.getElementById("close-drawer-btn").addEventListener("click", closeDetail);
     document.getElementById("render-card-btn").addEventListener("click", () => {
+      haptic("selection");
       const slot = document.getElementById("card-preview-slot");
-      slot.innerHTML = `<img class="card-preview-img" src="/api/signals/${sig.id}/card.png?t=${Date.now()}" alt="PolySignal PNG Receipt Card" />`;
+      slot.innerHTML = `<div class="card-loading">${esc(t("card_generating"))}</div>`;
+      const img = new Image();
+      img.className = "card-preview-img";
+      img.alt = "PolySignal PNG Receipt Card";
+      img.onload = () => {
+        slot.innerHTML = "";
+        slot.appendChild(img);
+      };
+      img.onerror = () => {
+        slot.innerHTML = `<div class="card-loading">${esc(t("card_error"))}</div>`;
+      };
+      img.src = `/api/signals/${sig.id}/card.png?t=${Date.now()}`;
     });
     document.getElementById("watch-from-detail-btn").addEventListener("click", async (ev) => {
       const btn = ev.currentTarget;
@@ -216,9 +675,12 @@
           method: "POST",
           body: JSON.stringify({ query: btn.dataset.slug }),
         });
-        btn.textContent = "Watching";
+        haptic("success");
+        btn.textContent = t("watching_btn");
       } catch (err) {
-        btn.textContent = err.message.slice(0, 28);
+        btn.disabled = false;
+        haptic("error");
+        showToast(err.message, err.status === 403 ? { actionLabel: t("upgrade_cta"), onAction: () => switchTab("pro") } : {});
       }
     });
   }
@@ -226,6 +688,33 @@
   function closeDetail() {
     document.getElementById("detail-panel").classList.remove("is-open");
     document.getElementById("drawer-backdrop").hidden = true;
+    document.body.classList.remove("drawer-open");
+    try {
+      tg?.BackButton?.hide?.();
+    } catch (_) {}
+  }
+
+  if (tg?.BackButton) {
+    try {
+      tg.BackButton.onClick(() => closeDetail());
+    } catch (_) {}
+  }
+
+  function updateOverviewLabels(data) {
+    document.getElementById("kpi-total").textContent = String(data.metrics.total ?? 0);
+    document.getElementById("kpi-top-bet").textContent = fmtUsd(data.metrics.top_bet ?? 0);
+    document.getElementById("kpi-insiders").textContent = String(data.metrics.insiders ?? 0);
+    document.getElementById("streams-count").textContent =
+      data.streams_count > 0 ? `${t("live")} · ${data.streams_count}` : t("live");
+
+    const isPro =
+      (state.plan === "pro" || state.plan === "server") &&
+      Number(data.user.expires_at || 0) > Date.now() / 1000;
+    const label = isPro ? state.plan.toUpperCase() : t("plan_free");
+    const pill = document.getElementById("plan-pill");
+    pill.textContent = label;
+    pill.classList.toggle("is-pro", isPro);
+    document.getElementById("pro-plan-status").textContent = t("current_plan", { plan: label });
   }
 
   async function loadOverview() {
@@ -236,22 +725,14 @@
     state.includeSports = Boolean(data.user.include_sports);
     state.alertsEnabled = Boolean(data.user.alerts_enabled);
 
-    document.getElementById("kpi-total").textContent = String(data.metrics.total ?? 0);
-    document.getElementById("kpi-top-bet").textContent = fmtUsd(data.metrics.top_bet ?? 0);
-    document.getElementById("kpi-insiders").textContent = String(data.metrics.insiders ?? 0);
-    document.getElementById("streams-count").textContent =
-      data.streams_count > 0 ? `Live · ${data.streams_count}` : "Live";
-
-    const isPro =
-      (state.plan === "pro" || state.plan === "server") &&
-      Number(data.user.expires_at || 0) > Date.now() / 1000;
-    const label = isPro ? state.plan.toUpperCase() : "Free";
-    const pill = document.getElementById("plan-pill");
-    pill.textContent = label;
-    pill.classList.toggle("is-pro", isPro);
-    document.getElementById("pro-plan-status").textContent = `Current: ${label}`;
-
-    syncFilterControls();
+    const savedLocal = localStorage.getItem("polysignal_lang");
+    if (!savedLocal && data.user.lang && I18N[data.user.lang] && data.user.lang !== state.lang) {
+      state.lang = data.user.lang;
+      applyTranslations();
+    } else {
+      updateOverviewLabels(data);
+      syncFilterControls();
+    }
   }
 
   function syncFilterControls() {
@@ -260,11 +741,11 @@
 
     const filterSports = document.getElementById("filter-sports-btn");
     filterSports.setAttribute("aria-pressed", String(state.includeSports));
-    filterSports.textContent = state.includeSports ? "On" : "Off";
+    filterSports.textContent = state.includeSports ? t("on") : t("off");
 
     const filterAlerts = document.getElementById("filter-alerts-btn");
     filterAlerts.setAttribute("aria-pressed", String(state.alertsEnabled));
-    filterAlerts.textContent = state.alertsEnabled ? "On" : "Off";
+    filterAlerts.textContent = state.alertsEnabled ? t("on") : t("off");
 
     document.querySelectorAll("#min-bet-group .seg-btn").forEach((btn) => {
       btn.classList.toggle("is-active", Number(btn.dataset.usd) === state.minUsd);
@@ -287,10 +768,10 @@
     const data = await api("/api/watchlist");
     const items = data.items || [];
     const limit = state.plan === "pro" || state.plan === "server" ? 20 : 1;
-    document.getElementById("watch-quota").textContent = `${items.length} / ${limit} slots`;
+    document.getElementById("watch-quota").textContent = t("watch_slots", { used: items.length, limit });
     const list = document.getElementById("watch-list");
     if (!items.length) {
-      list.innerHTML = `<div class="empty-state">No markets watched yet. Paste any Polymarket URL above.</div>`;
+      list.innerHTML = `<div class="empty-state">${esc(t("watch_empty"))}</div>`;
       return;
     }
     list.innerHTML = items
@@ -301,7 +782,7 @@
           <div class="setting-title">${esc(w.question)}</div>
           <div class="meta-text mono">${esc(w.slug)}</div>
         </div>
-        <button class="btn-mini unwatch-btn" data-slug="${esc(w.slug)}">Remove</button>
+        <button class="btn-mini unwatch-btn" data-slug="${esc(w.slug)}">${esc(t("remove"))}</button>
       </div>`
       )
       .join("");
@@ -309,6 +790,8 @@
 
   function switchTab(tab) {
     state.tab = tab;
+    haptic("selection");
+    if (tab !== "pro") stopTonAutoPoll();
     closeDetail();
     document.querySelectorAll(".tab-view").forEach((el) => {
       el.classList.toggle("is-active", el.id === `tab-${tab}`);
@@ -316,19 +799,32 @@
     document.querySelectorAll(".nav-pill, .dock-btn").forEach((btn) => {
       btn.classList.toggle("is-active", btn.dataset.tab === tab);
     });
-    if (tab === "watchlist") loadWatchlist().catch(() => {});
+    if (tab === "watchlist") loadWatchlist().catch((err) => showToast(err.message));
   }
 
   document.querySelectorAll(".nav-pill, .dock-btn").forEach((btn) => {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
   });
 
+  document.getElementById("lang-cycle-btn").addEventListener("click", () => {
+    const order = ["en", "uk", "ru"];
+    const next = order[(order.indexOf(state.lang) + 1) % order.length];
+    setLanguage(next);
+  });
+
+  document.querySelectorAll("#lang-seg-group .seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setLanguage(btn.dataset.lang);
+    });
+  });
+
   document.querySelectorAll(".kind-pill").forEach((btn) => {
     btn.addEventListener("click", () => {
+      haptic("selection");
       state.kind = btn.dataset.kind;
       document.querySelectorAll(".kind-pill").forEach((b) => b.classList.remove("is-active"));
       btn.classList.add("is-active");
-      loadSignals().catch(() => {});
+      loadSignals().catch((err) => showToast(err.message));
     });
   });
 
@@ -349,6 +845,7 @@
   });
 
   async function saveFilterPatch(patch) {
+    haptic("selection");
     const res = await api("/api/filters", { method: "POST", body: JSON.stringify(patch) });
     state.minUsd = Number(res.min_usd);
     state.includeSports = Boolean(res.include_sports);
@@ -358,21 +855,25 @@
   }
 
   document.getElementById("sports-toggle").addEventListener("click", () => {
-    saveFilterPatch({ include_sports: !state.includeSports }).catch(() => {});
+    saveFilterPatch({ include_sports: !state.includeSports }).catch((err) => showToast(err.message));
   });
   document.getElementById("filter-sports-btn").addEventListener("click", () => {
-    saveFilterPatch({ include_sports: !state.includeSports }).catch(() => {});
+    saveFilterPatch({ include_sports: !state.includeSports }).catch((err) => showToast(err.message));
   });
   document.getElementById("filter-alerts-btn").addEventListener("click", () => {
-    saveFilterPatch({ alerts_enabled: !state.alertsEnabled }).catch(() => {});
+    saveFilterPatch({ alerts_enabled: !state.alertsEnabled }).catch((err) => showToast(err.message));
   });
   document.querySelectorAll("#min-bet-group .seg-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      saveFilterPatch({ min_usd: Number(btn.dataset.usd) }).catch(() => {});
+      saveFilterPatch({ min_usd: Number(btn.dataset.usd) }).catch((err) => showToast(err.message));
     });
   });
 
   document.getElementById("signal-tape").addEventListener("click", (ev) => {
+    if (ev.target.closest(".row-trade-link")) {
+      ev.stopPropagation();
+      return;
+    }
     const row = ev.target.closest(".signal-row");
     if (row) openDetail(Number(row.dataset.id));
   });
@@ -380,6 +881,7 @@
   window.addEventListener("resize", () => {
     if (window.innerWidth >= 1024) {
       document.getElementById("drawer-backdrop").hidden = true;
+      document.body.classList.remove("drawer-open");
     }
   });
 
@@ -390,30 +892,41 @@
     status.hidden = true;
     try {
       await api("/api/watchlist", { method: "POST", body: JSON.stringify({ query: input.value }) });
+      haptic("success");
       input.value = "";
       await loadWatchlist();
     } catch (err) {
+      haptic("error");
       status.textContent = err.message;
       status.hidden = false;
+      if (err.status === 403) {
+        showToast(err.message, { actionLabel: t("upgrade_cta"), onAction: () => switchTab("pro") });
+      }
     }
   });
 
   document.getElementById("watch-list").addEventListener("click", async (ev) => {
     const btn = ev.target.closest(".unwatch-btn");
     if (!btn) return;
+    haptic("selection");
     await api(`/api/watchlist/${encodeURIComponent(btn.dataset.slug)}`, { method: "DELETE" });
     await loadWatchlist();
   });
 
   document.querySelectorAll(".buy-tier-btn").forEach((btn) => {
     btn.addEventListener("click", async () => {
+      stopTonAutoPoll();
+      haptic("selection");
       const inv = await api("/api/invoices", {
         method: "POST",
         body: JSON.stringify({ tier: btn.dataset.tier }),
       });
       state.invoice = inv;
       document.getElementById("invoice-box").hidden = false;
-      document.getElementById("inv-title").textContent = `Invoice #${inv.invoice_id} (${inv.plan.toUpperCase()})`;
+      document.getElementById("inv-title").textContent = t("invoice_title", {
+        id: inv.invoice_id,
+        plan: inv.plan.toUpperCase(),
+      });
       document.getElementById("inv-amount").textContent = `$${Number(inv.amount_usdc).toFixed(2)}`;
       document.getElementById("inv-memo").textContent = inv.memo;
 
@@ -437,29 +950,60 @@
       const target = document.getElementById(btn.dataset.copy);
       if (target) {
         await navigator.clipboard.writeText(target.textContent || "");
-        const prev = btn.textContent;
-        btn.textContent = "Copied";
-        setTimeout(() => (btn.textContent = prev), 1200);
+        haptic("success");
+        btn.textContent = t("copied_btn");
+        setTimeout(() => (btn.textContent = t("copy_btn")), 1200);
       }
     });
   });
 
-  async function verifyCurrentInvoice(method, txHash = "") {
-    if (!state.invoice) return;
+  async function verifyCurrentInvoice(method, txHash = "", { silent = false } = {}) {
+    if (!state.invoice) return false;
     const status = document.getElementById("inv-status");
-    status.hidden = false;
-    status.textContent = "Checking blockchain confirmation...";
+    if (!silent) {
+      status.hidden = false;
+      status.textContent = t("checking_tx");
+    }
     try {
       const res = await api(`/api/invoices/${state.invoice.invoice_id}/verify`, {
         method: "POST",
         body: JSON.stringify({ method, tx_hash: txHash }),
       });
-      status.textContent = `Verified (${res.asset})! Plan ${res.plan.toUpperCase()} activated.`;
+      stopTonAutoPoll();
+      haptic("success");
+      status.hidden = false;
+      status.textContent = t("verified_ok", {
+        asset: res.asset,
+        plan: String(res.plan || "").toUpperCase(),
+      });
       await loadOverview();
+      return true;
     } catch (err) {
-      status.textContent = err.message;
+      if (!silent) {
+        haptic("error");
+        status.hidden = false;
+        status.textContent = err.message;
+      }
+      return false;
     }
   }
+
+  document.getElementById("open-ton-wallet-btn").addEventListener("click", () => {
+    if (!state.invoice) return;
+    stopTonAutoPoll();
+    const status = document.getElementById("inv-status");
+    status.hidden = false;
+    status.textContent = t("waiting_ton_auto");
+    let attempts = 0;
+    tonPollTimer = setInterval(async () => {
+      attempts += 1;
+      if (attempts > 30 || state.tab !== "pro" || !state.invoice) {
+        stopTonAutoPoll();
+        return;
+      }
+      await verifyCurrentInvoice("ton", "", { silent: true });
+    }, 6000);
+  });
 
   document.getElementById("verify-ton-btn").addEventListener("click", () => {
     verifyCurrentInvoice("ton");
@@ -469,6 +1013,7 @@
   });
 
   (async () => {
+    applyTranslations();
     await loadOverview();
     await loadSignals();
     setInterval(() => {

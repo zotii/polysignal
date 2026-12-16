@@ -171,7 +171,8 @@ def build_router(
             "/latest — Last 5 detected signals\n"
             "/filters — Min bet &amp; sports noise toggle\n"
             "/watch &lt;url_or_slug&gt; — Track a specific market\n"
-            "/upgrade — Instant alerts via Polygon USDC (no KYC)"
+            "/lang — Switch language (EN / UK / RU)\n"
+            "/upgrade — Instant alerts via TON Wallet (USDT/TON) or Polygon USDC (no KYC)"
         )
         await message.answer(
             text,
@@ -366,10 +367,45 @@ def build_router(
             user = await db.upsert_user(query.from_user.id)
             text = (
                 f"<b>PolySignal Plans</b> (Current: <b>{html.escape(_plan_badge(user))}</b>)\n\n"
-                "Select a plan below to get your Polygon USDC payment address:"
+                "Select a plan below to pay via Telegram Wallet / TON Space (USDT/TON) or Polygon USDC:"
             )
             await query.message.answer(text, parse_mode=ParseMode.HTML, reply_markup=_upgrade_kb(settings))
         await query.answer()
+
+    @router.message(Command("lang"))
+    async def cmd_lang(message: Message) -> None:
+        if not message.from_user:
+            return
+        await db.upsert_user(message.from_user.id, message.from_user.username or "")
+        kb = InlineKeyboardMarkup(
+            inline_keyboard=[
+                [
+                    InlineKeyboardButton(text="English", callback_data="lang:en"),
+                    InlineKeyboardButton(text="Українська", callback_data="lang:uk"),
+                    InlineKeyboardButton(text="Русский", callback_data="lang:ru"),
+                ]
+            ]
+        )
+        await message.answer(
+            "Choose interface language / Оберіть мову / Выберите язык:",
+            reply_markup=kb,
+        )
+
+    @router.callback_query(F.data.startswith("lang:"))
+    async def cb_lang(query: CallbackQuery) -> None:
+        code = (query.data or "").split(":", 1)[1].strip().lower()
+        if code not in ("en", "uk", "ru"):
+            await query.answer("Unsupported language")
+            return
+        await db.update_user_filters(query.from_user.id, lang=code)
+        confirm = {
+            "en": "Language set to English.",
+            "uk": "Мову змінено на українську.",
+            "ru": "Язык изменён на русский.",
+        }[code]
+        if query.message:
+            await query.message.answer(confirm)
+        await query.answer(confirm)
 
     @router.callback_query(F.data.startswith("buy:"))
     async def cb_buy(query: CallbackQuery) -> None:

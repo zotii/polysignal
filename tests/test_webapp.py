@@ -114,11 +114,19 @@ async def test_webapp_api_endpoints() -> None:
             png = await r_card.read()
             assert png.startswith(b"\x89PNG\r\n\x1a\n")
 
-            r_flt = await client.post("/api/filters", json={"min_usd": 5000, "include_sports": True})
+            r_flt = await client.post(
+                "/api/filters", json={"min_usd": 5000, "include_sports": True, "lang": "uk"}
+            )
             assert r_flt.status == 200
             flt = await r_flt.json()
             assert flt["min_usd"] == 5000.0
             assert flt["include_sports"] is True
+            assert flt["lang"] == "uk"
+
+            r_ov2 = await client.get("/api/overview")
+            assert r_ov2.status == 200
+            ov2 = await r_ov2.json()
+            assert ov2["user"]["lang"] == "uk"
 
             r_inv = await client.post("/api/invoices", json={"tier": "pro_monthly"})
             assert r_inv.status == 200

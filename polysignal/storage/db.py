@@ -54,6 +54,7 @@ class Database:
                 include_sports INTEGER NOT NULL DEFAULT 0,
                 alerts_enabled INTEGER NOT NULL DEFAULT 1,
                 enabled_kinds TEXT NOT NULL DEFAULT 'FRESH_INSIDER,SMART_WALLET,CONVICTION_WHALE,ODDS_SPIKE',
+                lang TEXT NOT NULL DEFAULT 'en',
                 created_at REAL NOT NULL
             );
 
@@ -122,6 +123,12 @@ class Database:
             );
             """
         )
+        async with self.conn.execute("PRAGMA table_info(users)") as cur:
+            cols = {str(r["name"]) for r in await cur.fetchall()}
+        if "lang" not in cols:
+            await self.conn.execute(
+                "ALTER TABLE users ADD COLUMN lang TEXT NOT NULL DEFAULT 'en'"
+            )
         await self.conn.commit()
 
     # ---- Users ----
@@ -156,14 +163,20 @@ class Database:
         min_usd: float | None = None,
         include_sports: bool | None = None,
         alerts_enabled: bool | None = None,
+        lang: str | None = None,
     ) -> dict[str, Any]:
         user = await self.upsert_user(telegram_id)
         new_min = min_usd if min_usd is not None else float(user["min_usd"])
         new_sports = int(include_sports) if include_sports is not None else int(user["include_sports"])
         new_alerts = int(alerts_enabled) if alerts_enabled is not None else int(user["alerts_enabled"])
+        current_lang = str(user.get("lang") or "en")
+        if lang is not None and lang in ("en", "uk", "ru"):
+            new_lang = lang
+        else:
+            new_lang = current_lang
         await self.conn.execute(
-            "UPDATE users SET min_usd = ?, include_sports = ?, alerts_enabled = ? WHERE telegram_id = ?",
-            (new_min, new_sports, new_alerts, telegram_id),
+            "UPDATE users SET min_usd = ?, include_sports = ?, alerts_enabled = ?, lang = ? WHERE telegram_id = ?",
+            (new_min, new_sports, new_alerts, new_lang, telegram_id),
         )
         await self.conn.commit()
         updated = await self.get_user(telegram_id)
