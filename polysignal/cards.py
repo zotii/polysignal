@@ -11,22 +11,22 @@ from PIL import Image, ImageDraw, ImageFont
 
 from polysignal.engine.models import Signal, SignalKind
 
-_BG = "#0B0D11"
-_SURFACE = "#12161D"
-_ELEVATED = "#191F29"
-_BORDER = "#232B38"
-_TEXT = "#F3F5F8"
-_MUTED = "#94A0B4"
-_COBALT = "#4C8DFF"
-_BUY = "#22C58B"
-_SELL = "#F06464"
-_AMBER = "#F59E0B"
+_BG = "#141416"
+_SURFACE = "#1B1B1F"
+_ELEVATED = "#242429"
+_BORDER = "#2E2E35"
+_TEXT = "#F4F4F2"
+_MUTED = "#9B9BA3"
+_ACCENT = "#F97316"
+_BUY = "#22C55E"
+_SELL = "#EF4444"
+_SPIKE = "#52525B"
 
 _BADGE_STYLE: dict[SignalKind, tuple[str, str]] = {
-    SignalKind.FRESH_INSIDER: (_AMBER, "FRESH INSIDER WALLET"),
+    SignalKind.FRESH_INSIDER: (_ACCENT, "FRESH INSIDER WALLET"),
     SignalKind.SMART_WALLET: (_BUY, "PROVEN SMART WALLET"),
-    SignalKind.CONVICTION_WHALE: (_COBALT, "CONVICTION WHALE"),
-    SignalKind.ODDS_SPIKE: (_COBALT, "ODDS VELOCITY SPIKE"),
+    SignalKind.CONVICTION_WHALE: (_TEXT, "CONVICTION WHALE"),
+    SignalKind.ODDS_SPIKE: (_MUTED, "ODDS VELOCITY SPIKE"),
 }
 
 _FONT_CANDIDATES_BOLD = [
@@ -61,10 +61,11 @@ def render_signal_card(signal: Signal, signal_id: int | None = None) -> bytes:
     img = Image.new("RGB", (width, height), _BG)
     draw = ImageDraw.Draw(img)
 
-    # Outer Obsidian rounded card
-    draw.rounded_rectangle([32, 32, width - 32, height - 32], radius=22, fill=_SURFACE, outline=_BORDER, width=2)
+    # Outer Warm Graphite card + Braun left hardware strip
+    draw.rounded_rectangle([32, 32, width - 32, height - 32], radius=8, fill=_SURFACE, outline=_BORDER, width=2)
 
-    accent_hex, badge_label = _BADGE_STYLE.get(signal.kind, (_COBALT, signal.kind.value))
+    accent_hex, badge_label = _BADGE_STYLE.get(signal.kind, (_ACCENT, signal.kind.value))
+    draw.rectangle([32, 34, 38, height - 34], fill=accent_hex)
     is_buy = str(signal.side).upper() == "BUY"
     sem_color = _BUY if is_buy else _SELL
 
@@ -78,13 +79,13 @@ def render_signal_card(signal: Signal, signal_id: int | None = None) -> bytes:
     font_footer = _load_font(18, bold=False)
 
     # Top header strip
-    draw.rounded_rectangle([64, 62, 410, 106], radius=10, fill=_ELEVATED, outline=accent_hex, width=2)
+    draw.rounded_rectangle([64, 62, 410, 106], radius=4, fill=_ELEVATED, outline=accent_hex, width=2)
     draw.text((84, 72), badge_label, font=font_badge, fill=accent_hex)
 
     draw.text((438, 72), "PolySignal", font=font_brand, fill=_MUTED)
 
     score_text = f"Score {signal.severity}/99"
-    draw.rounded_rectangle([width - 250, 62, width - 64, 106], radius=10, fill=_ELEVATED, outline=_BORDER, width=1)
+    draw.rounded_rectangle([width - 250, 62, width - 64, 106], radius=4, fill=_ELEVATED, outline=_BORDER, width=1)
     draw.text((width - 224, 72), score_text, font=font_score, fill=_TEXT)
 
     # Market question
@@ -122,11 +123,11 @@ def render_signal_card(signal: Signal, signal_id: int | None = None) -> bytes:
             1136,
             "Position Size" if signal.notional_usdc > 0 else "Trigger",
             f"${signal.notional_usdc:,.0f}" if signal.notional_usdc > 0 else "Orderbook Spike",
-            _COBALT if signal.notional_usdc <= 0 else _TEXT,
+            _ACCENT if signal.notional_usdc <= 0 else _TEXT,
         ),
     ]
     for x1, x2, lbl, val, val_col in tiles:
-        draw.rounded_rectangle([x1, box_y1, x2, box_y2], radius=14, fill=_ELEVATED, outline=_BORDER, width=1)
+        draw.rounded_rectangle([x1, box_y1, x2, box_y2], radius=6, fill=_ELEVATED, outline=_BORDER, width=1)
         draw.text((x1 + 20, box_y1 + 16), lbl, font=font_stat_lbl, fill=_MUTED)
         draw.text((x1 + 20, box_y1 + 52), val, font=font_stat_val, fill=val_col)
 

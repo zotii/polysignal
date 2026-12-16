@@ -4,8 +4,8 @@
     tg.ready();
     tg.expand();
     try {
-      tg.setHeaderColor?.("#12161d");
-      tg.setBackgroundColor?.("#0b0d11");
+      tg.setHeaderColor?.("#1b1b1f");
+      tg.setBackgroundColor?.("#141416");
     } catch (_) {}
   }
 
@@ -624,7 +624,7 @@
               : "";
 
         return `
-          <article class="signal-row ${isSelected ? "is-selected" : ""} ${isNew ? "is-new" : ""}" data-id="${s.id}" tabindex="0">
+          <article class="signal-row kind-strip-${esc(s.kind)} ${isSelected ? "is-selected" : ""} ${isNew ? "is-new" : ""}" data-id="${s.id}" tabindex="0">
             <div class="row-top">
               <div class="row-badges">
                 <span class="type-badge ${meta.cls}">${esc(meta.label)}</span>
