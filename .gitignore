@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Secrets & local state
+.env
+data/
+*.db
+*.db-wal
+*.db-shm
+output/
+*.log
+
+# IDE
+.vscode/
+.idea/

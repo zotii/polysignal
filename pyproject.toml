@@ -1,0 +1,11 @@
+[project]
+name = "polysignal"
+version = "1.0.0"
+description = "Polymarket Fresh-Insider, Smart-Money & Odds-Spike Alert Engine for Telegram and Discord with Non-KYC Polygon USDC Billing"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]
+testpaths = ["tests"]
