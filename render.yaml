@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: polysignal
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: WEBAPP_ENABLED
+        value: "true"
+      - key: WEBAPP_DEV_FALLBACK
+        value: "false"
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: OWNER_TELEGRAM_IDS
+        sync: false
+      - key: TON_WALLET_ADDRESS
+        sync: false

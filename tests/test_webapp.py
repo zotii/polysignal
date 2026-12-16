@@ -97,6 +97,10 @@ async def test_webapp_api_endpoints() -> None:
             html_body = await r_home.text()
             assert "PolySignal" in html_body
 
+            r_health = await client.get("/health")
+            assert r_health.status == 200
+            assert (await r_health.json()) == {"ok": True}
+
             r_ov = await client.get("/api/overview")
             assert r_ov.status == 200
             ov = await r_ov.json()

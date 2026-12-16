@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 import time
 
 from aiogram import Bot, Dispatcher
@@ -298,6 +299,9 @@ class PolySignalRunner:
             raise RuntimeError("Set TELEGRAM_BOT_TOKEN in .env before starting the bot.")
 
         await self.db.init()
+        if not self.settings.webapp_url and os.environ.get("RENDER_EXTERNAL_URL"):
+            self.settings.webapp_url = os.environ["RENDER_EXTERNAL_URL"].strip().rstrip("/")
+
         self.bot = Bot(token=self.settings.telegram_bot_token)
         me = await self.bot.get_me()
         self.bot_username = me.username or ""
@@ -335,12 +339,15 @@ class PolySignalRunner:
             )
             web_runner = web.AppRunner(webapp)
             await web_runner.setup()
-            site = web.TCPSite(web_runner, self.settings.webapp_host, self.settings.webapp_port)
+            env_port = os.environ.get("PORT", "").strip()
+            bind_host = "0.0.0.0" if env_port else self.settings.webapp_host
+            bind_port = int(env_port) if env_port.isdigit() else self.settings.webapp_port
+            site = web.TCPSite(web_runner, bind_host, bind_port)
             await site.start()
             logger.info(
                 "Mini App server listening at http://%s:%d",
-                self.settings.webapp_host,
-                self.settings.webapp_port,
+                bind_host,
+                bind_port,
             )
 
         tasks = [

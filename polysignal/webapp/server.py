@@ -128,6 +128,9 @@ def create_webapp(
     async def index(_request: web.Request) -> web.FileResponse:
         return web.FileResponse(STATIC_DIR / "index.html")
 
+    async def health(_request: web.Request) -> web.Response:
+        return web.json_response({"ok": True})
+
     async def overview(request: web.Request) -> web.Response:
         user_ident = await _resolve_user(request)
         if not user_ident:
@@ -465,6 +468,7 @@ def create_webapp(
         )
 
     app.router.add_get("/", index)
+    app.router.add_get("/health", health)
     app.router.add_static("/static", STATIC_DIR)
     app.router.add_get("/api/overview", overview)
     app.router.add_get("/api/signals", list_signals)
