@@ -22,6 +22,7 @@ from aiogram.types import (
 )
 
 from polysignal.billing.crypto_verify import PolygonUSDCVerifier
+from polysignal.billing.ton_verify import TonPaymentVerifier
 from polysignal.bot.formatters import build_signal_keyboard, format_signal_html
 from polysignal.cards import render_signal_card
 from polysignal.config import Settings
@@ -112,6 +113,7 @@ def build_router(
     db: Database,
     pm_client: PolymarketClient,
     verifier: PolygonUSDCVerifier,
+    ton_verifier: TonPaymentVerifier,
     settings: Settings,
 ) -> Router:
     """Create the main aiogram Router with injected dependencies."""
@@ -321,7 +323,7 @@ def build_router(
             f"   • ${settings.price_pro_weekly_usdc:.0f} USDC / 7 days  |  ${settings.price_pro_monthly_usdc:.0f} USDC / 30 days\n"
             f"🤖 <b>Discord Server License</b> — Branded live webhook feed for your community\n"
             f"   • ${settings.price_server_monthly_usdc:.0f} USDC / 30 days\n\n"
-            "Pay directly in <b>Polygon USDC / USDC.e</b> (Polymarket's native chain — zero KYC)."
+            "Pay directly via <b>Telegram Wallet / TON Space (USDT or TON)</b> or <b>Polygon USDC</b> — zero KYC."
         )
         await message.answer(text, parse_mode=ParseMode.HTML, reply_markup=_upgrade_kb(settings))
 
@@ -349,53 +351,120 @@ def build_router(
             return
         plan, days, amount = plan_map[tier]
         inv_id = uuid.uuid4().hex[:12]
+        memo = f"PS-{inv_id[:8].upper()}"
+        has_ton = len(settings.ton_wallet_address.strip()) >= 20
+        has_poly = (
+            len(settings.polygon_wallet_address) == 42
+            and settings.polygon_wallet_address != "0x" + "0" * 40
+        )
+        primary_addr = settings.ton_wallet_address if has_ton else settings.polygon_wallet_address
+
         await db.create_invoice(
             invoice_id=inv_id,
             telegram_id=query.from_user.id,
             plan=plan,
             duration_days=days,
             amount_usdc=amount,
-            wallet_address=settings.polygon_wallet_address,
+            wallet_address=primary_addr,
         )
-        msg = (
-            f"<b>Invoice #{inv_id}</b> ({plan.upper()} • {days} days)\n\n"
-            f"1. Send exactly <b>{amount:.2f} USDC</b> (or USDC.e) on <b>Polygon</b> to:\n"
-            f"<code>{html.escape(settings.polygon_wallet_address)}</code>\n\n"
-            "2. Once confirmed (~3s on Polygon), reply here with:\n"
-            "<code>/verify 0xYOUR_TX_HASH</code>"
-        )
-        await query.message.answer(msg, parse_mode=ParseMode.HTML)
+
+        sections = [f"<b>Invoice #{inv_id}</b> ({plan.upper()} • {days} days • <b>${amount:.2f}</b>)\n"]
+        kb_rows: list[list[InlineKeyboardButton]] = []
+
+        if has_ton:
+            sections.append(
+                "💎 <b>Option A — Telegram Wallet / TON Space (USDT or TON):</b>\n"
+                f"• Send <b>${amount:.2f} USDT (TON)</b> or <b>${amount:.2f} in TON</b> to:\n"
+                f"<code>{html.escape(settings.ton_wallet_address)}</code>\n"
+                f"• <b>REQUIRED Comment / Memo:</b> <code>{memo}</code>\n"
+                "• Then tap <b>Check TON Payment</b> below."
+            )
+            kb_rows.append(
+                [InlineKeyboardButton(text="✅ Check TON Payment", callback_data=f"check_ton:{inv_id}")]
+            )
+
+        if has_poly:
+            sections.append(
+                "🟣 <b>Option B — Polygon (USDC / USDC.e):</b>\n"
+                f"• Send <b>{amount:.2f} USDC</b> on Polygon to:\n"
+                f"<code>{html.escape(settings.polygon_wallet_address)}</code>\n"
+                "• Reply with: <code>/verify 0xYOUR_TX_HASH</code>"
+            )
+
+        if not has_ton and not has_poly:
+            sections.append(
+                "⚠️ Payment wallets are not configured yet. Contact the bot owner to activate manually."
+            )
+
+        markup = InlineKeyboardMarkup(inline_keyboard=kb_rows) if kb_rows else None
+        await query.message.answer("\n\n".join(sections), parse_mode=ParseMode.HTML, reply_markup=markup)
         await query.answer()
+
+    async def _activate_paid_invoice(
+        target: Message, inv: dict[str, Any], tx_id: str, amount: float, symbol: str
+    ) -> None:
+        new_exp = await db.complete_invoice_and_activate(str(inv["invoice_id"]), tx_id)
+        dt = datetime.fromtimestamp(new_exp, tz=timezone.utc).strftime("%Y-%m-%d")
+        extra = ""
+        if inv["plan"] == "server":
+            extra = "\n\nNext step: connect your Discord channel with:\n<code>/setwebhook https://discord.com/api/webhooks/... MyServer</code>"
+        await target.answer(
+            f"✅ Verified <b>${amount:.2f} {html.escape(symbol)}</b>!\n"
+            f"Your <b>{str(inv['plan']).upper()}</b> plan is active until <b>{dt}</b>.{extra}",
+            parse_mode=ParseMode.HTML,
+        )
+
+    @router.callback_query(F.data.startswith("check_ton:"))
+    async def cb_check_ton(query: CallbackQuery) -> None:
+        inv_id = (query.data or "").split(":", 1)[1]
+        inv = await db.get_latest_pending_invoice(query.from_user.id)
+        if not inv or str(inv["invoice_id"]) != inv_id:
+            await query.answer("No matching pending invoice.", show_alert=True)
+            return
+        memo = f"PS-{inv_id[:8].upper()}"
+        res = await ton_verifier.verify_invoice_memo(memo, float(inv["amount_usdc"]))
+        if not res.ok:
+            await query.answer(res.error[:180], show_alert=True)
+            return
+        if await db.is_tx_hash_used(res.tx_id):
+            await query.answer("This TON transaction was already redeemed.", show_alert=True)
+            return
+        if query.message:
+            await _activate_paid_invoice(query.message, inv, res.tx_id, res.amount_usd, res.asset_symbol)
+        await query.answer("Payment verified!")
 
     @router.message(Command("verify"))
     async def cmd_verify(message: Message, command: CommandObject) -> None:
-        if not message.from_user or not command.args:
-            await message.answer("Usage: <code>/verify 0xYOUR_POLYGON_TX_HASH</code>", parse_mode=ParseMode.HTML)
-            return
-        tx_hash = command.args.strip()
-        if await db.is_tx_hash_used(tx_hash):
-            await message.answer("This transaction hash has already been redeemed.")
+        if not message.from_user:
             return
         inv = await db.get_latest_pending_invoice(message.from_user.id)
         if not inv:
             await message.answer("No pending invoice found. Run /upgrade and select a plan first.")
             return
 
-        res = await verifier.verify_tx(tx_hash, float(inv["amount_usdc"]))
+        arg = (command.args or "").strip()
+        if not arg or arg.lower() == "ton":
+            memo = f"PS-{str(inv['invoice_id'])[:8].upper()}"
+            res = await ton_verifier.verify_invoice_memo(memo, float(inv["amount_usdc"]))
+            if not res.ok:
+                await message.answer(f"TON verification: {res.error}")
+                return
+            if await db.is_tx_hash_used(res.tx_id):
+                await message.answer("This TON transaction has already been redeemed.")
+                return
+            await _activate_paid_invoice(message, inv, res.tx_id, res.amount_usd, res.asset_symbol)
+            return
+
+        if await db.is_tx_hash_used(arg):
+            await message.answer("This transaction hash has already been redeemed.")
+            return
+
+        res = await verifier.verify_tx(arg, float(inv["amount_usdc"]))
         if not res.ok:
             await message.answer(f"Verification failed: {res.error}")
             return
 
-        new_exp = await db.complete_invoice_and_activate(str(inv["invoice_id"]), tx_hash)
-        dt = datetime.fromtimestamp(new_exp, tz=timezone.utc).strftime("%Y-%m-%d")
-        extra = ""
-        if inv["plan"] == "server":
-            extra = "\n\nNext step: connect your Discord channel with:\n<code>/setwebhook https://discord.com/api/webhooks/... MyServer</code>"
-        await message.answer(
-            f"✅ Verified <b>${res.amount_usdc:.2f} {res.token_symbol}</b>!\n"
-            f"Your <b>{str(inv['plan']).upper()}</b> plan is active until <b>{dt}</b>.{extra}",
-            parse_mode=ParseMode.HTML,
-        )
+        await _activate_paid_invoice(message, inv, arg, res.amount_usdc, res.token_symbol)
 
     @router.message(Command("setwebhook"))
     async def cmd_setwebhook(message: Message, command: CommandObject) -> None:

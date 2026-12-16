@@ -27,9 +27,11 @@ class Settings(BaseSettings):
     # Optional default Discord B2B webhook
     default_discord_webhook_url: str = ""
 
-    # Self-Custodial Non-KYC Polygon USDC Checkout
+    # Self-Custodial Non-KYC Polygon USDC & TON Checkout
     polygon_wallet_address: str = "0x0000000000000000000000000000000000000000"
     polygon_rpc_url: str = "https://polygon-bor-rpc.publicnode.com"
+    ton_wallet_address: str = ""
+    tonapi_base_url: str = "https://tonapi.io/v2"
 
     # Pricing (USDC)
     price_pro_monthly_usdc: float = 9.0

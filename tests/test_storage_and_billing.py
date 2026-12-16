@@ -7,6 +7,7 @@ import pytest
 import respx
 
 from polysignal.billing.crypto_verify import ERC20_TRANSFER_TOPIC, PolygonUSDCVerifier
+from polysignal.billing.ton_verify import TON_USDT_MASTER_RAW, TonPaymentVerifier
 from polysignal.engine.models import Signal, SignalKind
 from polysignal.storage.db import Database
 
@@ -159,3 +160,90 @@ async def test_polygon_usdc_verifier_cases() -> None:
     )
     fail_res = await verifier.verify_tx(tx_hash, expected_usdc=9.0)
     assert not fail_res.ok
+
+
+@respx.mock
+async def test_ton_and_usdt_ton_verifier_cases() -> None:
+    wallet_b64 = "UQD_example_non_custodial_ton_space_wallet_address_1234"
+    wallet_raw = "0:9999999999999999999999999999999999999999999999999999999999999999"
+    sender_raw = "0:1111111111111111111111111111111111111111111111111111111111111111"
+    events_url = f"https://tonapi.io/v2/accounts/{wallet_b64}/events"
+    rates_url = "https://tonapi.io/v2/rates"
+
+    verifier = TonPaymentVerifier(recipient_wallet=wallet_b64)
+
+    # 1. Valid USDT-TON JettonTransfer with matching memo
+    respx.get(events_url).mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "events": [
+                    {
+                        "event_id": "evt_usdt_1",
+                        "in_progress": False,
+                        "account": {"address": wallet_raw},
+                        "actions": [
+                            {
+                                "type": "JettonTransfer",
+                                "status": "ok",
+                                "JettonTransfer": {
+                                    "sender": {"address": sender_raw},
+                                    "recipient": {"address": wallet_raw},
+                                    "amount": "9000000",
+                                    "comment": "PS-AB12CD34",
+                                    "jetton": {"address": TON_USDT_MASTER_RAW, "decimals": 6},
+                                },
+                            }
+                        ],
+                    }
+                ]
+            },
+        )
+    )
+    ok_usdt = await verifier.verify_invoice_memo("PS-AB12CD34", expected_usd=9.0)
+    assert ok_usdt.ok
+    assert ok_usdt.asset_symbol == "USDT-TON"
+    assert ok_usdt.tx_id == "ton:evt_usdt_1"
+
+    # 2. Valid native TON transfer (5 TON * $2.00 = $10.00 >= $9.00)
+    respx.get(events_url).mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "events": [
+                    {
+                        "event_id": "evt_ton_2",
+                        "in_progress": False,
+                        "account": {"address": wallet_raw},
+                        "actions": [
+                            {
+                                "type": "TonTransfer",
+                                "status": "ok",
+                                "TonTransfer": {
+                                    "sender": {"address": sender_raw},
+                                    "recipient": {"address": wallet_raw},
+                                    "amount": "5000000000",
+                                    "comment": "ps-11223344",
+                                },
+                            }
+                        ],
+                    }
+                ]
+            },
+        )
+    )
+    respx.get(rates_url).mock(
+        return_value=httpx.Response(
+            200,
+            json={"rates": {"TON": {"prices": {"USD": 2.0}}}},
+        )
+    )
+    ok_ton = await verifier.verify_invoice_memo("PS-11223344", expected_usd=9.0)
+    assert ok_ton.ok
+    assert ok_ton.asset_symbol == "TON"
+    assert ok_ton.amount_usd == pytest.approx(10.0)
+
+    # 3. Missing memo
+    miss = await verifier.verify_invoice_memo("PS-NOTFOUND", expected_usd=9.0)
+    assert not miss.ok
+

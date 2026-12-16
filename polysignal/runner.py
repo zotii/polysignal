@@ -10,6 +10,7 @@ from aiogram import Bot, Dispatcher
 from aiogram.enums import ParseMode
 
 from polysignal.billing.crypto_verify import PolygonUSDCVerifier
+from polysignal.billing.ton_verify import TonPaymentVerifier
 from polysignal.bot.formatters import build_signal_keyboard, format_signal_html
 from polysignal.bot.handlers import build_router
 from polysignal.config import Settings
@@ -35,6 +36,10 @@ class PolySignalRunner:
         self.verifier = PolygonUSDCVerifier(
             rpc_url=settings.polygon_rpc_url,
             recipient_wallet=settings.polygon_wallet_address,
+        )
+        self.ton_verifier = TonPaymentVerifier(
+            recipient_wallet=settings.ton_wallet_address,
+            tonapi_base_url=settings.tonapi_base_url,
         )
         self.spike_detector = OddsSpikeDetector(
             window_seconds=settings.spike_window_seconds,
@@ -233,7 +238,9 @@ class PolySignalRunner:
         logger.info("Starting PolySignal as @%s", self.bot_username)
 
         dp = Dispatcher()
-        dp.include_router(build_router(self.db, self.pm, self.verifier, self.settings))
+        dp.include_router(
+            build_router(self.db, self.pm, self.verifier, self.ton_verifier, self.settings)
+        )
 
         tasks = [
             asyncio.create_task(self._market_refresh_loop(), name="market_refresh"),
